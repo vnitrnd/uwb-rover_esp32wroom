@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The page itself must not zoom (pinch / Ctrl+wheel): only the GRID zooms, with its own wheel, pinch and + / - buttons. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>UWB rover position</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ---- colours and basic sizes used all over the page */
+  :root {
+    --paper: #EDF0F2;
+    --side: #F8F9FA;
+    --ink: #16222E;
+    --muted: #59697A;
+    --grid: #D3DAE0;
+    --grid-strong: #A9B5C0;
+    --flag: #F0246E;
+    --ok: #0E7C56;
+    --err: #B3261E;
+    --radius: 6px;
+    --btn-bg: #16222E; --btn-fg: #fff; --btn-hover: #0B141C; --hover: #EEF1F4; --input-bg: #fff;
+    --tool-bg: rgba(255,255,255,.94); --tool-hover: #fff; --card: #fff; --shadow: rgba(22,34,46,.18);
+    --key-bg: #12161B; --key-fg: #F4F6F8; --key-edge: #C9A227; --key-on: #C9A227;
+  }
+  /* ---- dark mode (moon button on the grid; remembered in this browser) */
+  :root[data-theme="dark"] {
+    --paper: #0F151B; --side: #151D25; --ink: #E3EAF1; --muted: #93A4B5; --grid: #26313C; --grid-strong: #46545F;
+    --flag: #FF4D8D; --ok: #34C77B; --err: #FF6B5E;
+    --btn-bg: #E3EAF1; --btn-fg: #0F151B; --btn-hover: #FFFFFF; --hover: #22303C; --input-bg: #1C2630;
+    --tool-bg: rgba(28,38,48,.94); --tool-hover: #22303C; --card: #1A232C; --shadow: rgba(0,0,0,.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  /* two columns: the grid on the left, the side panel (360 px) on the right */
+  body {
+    font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--paper);
+    font-variant-numeric: tabular-nums;
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: 100%;
+  }
+  .plan { position: relative; min-width: 0; min-height: 0; }
+  /* touch-action: none = the browser must not zoom or scroll the page when you touch the grid (the grid handles it) */
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  /* ---- side panel */
+  aside { background: var(--side); border-left: 1px solid var(--grid); padding: 10px 16px 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .titlebox { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .hicons { display: flex; gap: 8px; flex: none; }
+  button.icon { position: relative; width: 38px; height: 38px; padding: 0; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; background: transparent; color: var(--ink); border: 1px solid var(--grid-strong); }
+  button.icon:hover:not(:disabled) { background: var(--hover); }
+  button.icon svg { width: 19px; height: 19px; }
+  .badge { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; border-radius: 10px; padding: 0 5px;
+    background: var(--flag); color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; }
+  .badge.err { background: var(--err); }
+  .badge[hidden] { display: none; }
+  /* pop-up lists of errors / updates (opened by the two header icons) */
+  .pop { position: fixed; right: 14px; top: 64px; width: min(340px, 92vw); max-height: 62vh; overflow-y: auto; z-index: 20;
+    background: var(--card); color: var(--ink); border: 1px solid var(--grid-strong); border-radius: 8px; box-shadow: 0 10px 30px var(--shadow); padding: 12px 14px; }
+  .pop[hidden] { display: none; }
+  .pophead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .pophead b { font-size: 14px; }
+  button.link { background: transparent; color: var(--muted); padding: 2px 4px; font-size: 13px; text-decoration: underline; }
+  button.link:hover:not(:disabled) { background: transparent; color: var(--ink); }
+  .pop ul { list-style: none; margin: 0; padding: 0; }
+  .pop li { padding: 7px 0; border-top: 1px solid var(--grid); font-size: 13px; }
+  .pop li time { color: var(--muted); font-size: 12px; margin-right: 6px; }
+  .pop .empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+  .pop.errs li { color: var(--err); }
+  .pop.errs li time { color: var(--muted); }
+  h1 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: -0.01em; white-space: nowrap; }
+  h2 { font-size: 14.5px; font-weight: 700; margin: 0 0 5px; }
+  .conn { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grid-strong); display: inline-block; flex: none; }
+  .dot.on { background: var(--ok); }
+  .dot.bad { background: var(--err); }
+
+  .coords { display: flex; gap: 26px; align-items: baseline; flex-wrap: wrap; }
+  .coord .lab { color: var(--muted); font-size: 14px; margin-right: 6px; }
+  .coord .num { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .coord .unit { color: var(--muted); font-size: 14px; margin-left: 3px; }
+  .coord.empty .num { color: var(--grid-strong); }
+  .note { color: var(--muted); font-size: 13px; margin: 3px 0 0; }
+  .note.err { color: var(--err); }
+  .note.dim { opacity: .75; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 0 0 4px; }
+  td { padding: 1px 0; }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }
+  td.none { color: var(--muted); }
+
+  button {
+    font: inherit; font-weight: 500; color: var(--btn-fg); background: var(--btn-bg);
+    border: 0; border-radius: var(--radius); padding: 10px 14px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: var(--btn-hover); }
+  button:disabled { background: var(--grid-strong); cursor: default; }
+  button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--grid-strong); padding: 8px 12px; }
+  button.quiet:hover:not(:disabled) { background: var(--hover); }
+  :focus-visible { outline: 3px solid var(--flag); outline-offset: 2px; }
+  select { font: inherit; padding: 6px 8px; border: 1px solid var(--grid-strong); border-radius: var(--radius); background: var(--input-bg); color: var(--ink); }
+  label.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0; }
+
+  .drive-state { font-size: 14px; margin: 3px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btnrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .btnrow button { padding: 7px 11px; }
+  button.withicon { display: inline-flex; align-items: center; gap: 6px; }
+  button.withicon svg { width: 16px; height: 16px; }
+  .rover-note { font-size: 12.5px; margin: 6px 0 0; color: var(--warn, #b45309); }
+  .rover-note:empty { display: none; }
+  .drive-error { color: var(--err); font-size: 13px; min-height: 1.2em; margin: 6px 0 0; }
+  .plan.armed canvas { cursor: crosshair; }          /* crosshair = a click on the grid sets the rover's target */
+  .plan canvas.dragging { cursor: grabbing; }        /* while the grid is being dragged around */
+  .rover-line { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--ink); margin-left: auto; }
+  .rover-line .dot { width: 12px; height: 12px; }
+  /* ---- arrow controller (inverted T, like the arrow keys of the laptop) */
+  .pad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); gap: 6px; margin: 6px auto 0; justify-content: center;
+    grid-template-areas: ". f ." "l b r"; user-select: none; -webkit-user-select: none; touch-action: none; }
+  button.key { width: 48px; height: 48px; padding: 0; border-radius: 9px; background: var(--key-bg); color: var(--key-fg);
+    border: 2px solid var(--key-edge); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+  button.key svg { width: 24px; height: 24px; }
+  button.key:hover:not(:disabled) { background: #1E252D; }
+  button.key.active { background: var(--key-on); color: #12161B; transform: translateY(1px); box-shadow: 0 0 12px rgba(201,162,39,.7); }
+  button.key[data-dir="f"] { grid-area: f; } button.key[data-dir="l"] { grid-area: l; }
+  button.key[data-dir="b"] { grid-area: b; } button.key[data-dir="r"] { grid-area: r; }
+
+  /* ---- zoom buttons on top of the grid (only the grid zooms, not the page) */
+  .zoombar { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+  button.tool {
+    width: 38px; height: 38px; padding: 0; font-size: 22px; line-height: 1; font-weight: 500;
+    color: var(--ink); background: var(--tool-bg); border: 1px solid var(--grid-strong); box-shadow: 0 1px 4px var(--shadow);
+  }
+  button.tool:hover:not(:disabled) { background: var(--tool-hover); border-color: var(--ink); }
+  button.tool svg { width: 19px; height: 19px; }
+  button.tool.fit { font-size: 12px; font-weight: 700; }
+  button.tool.fit.on { background: var(--btn-bg); color: var(--btn-fg); }    /* lit while the grid is zoomed / moved by hand */
+
+  /* ---- anchor entry dialog */
+  dialog { border: 0; border-radius: 8px; padding: 26px 28px 24px; width: min(480px, 92vw); color: var(--ink); background: var(--card); box-shadow: 0 12px 40px var(--shadow); }
+  dialog::backdrop { background: rgba(22,34,46,.42); }
+  dialog h2 { font-size: 20px; margin: 0 0 6px; }
+  dialog p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .anchor-grid { display: grid; grid-template-columns: 1fr 112px 112px; gap: 8px 10px; align-items: center; }
+  .anchor-grid .h { color: var(--muted); font-size: 13px; }
+  .anchor-grid .name b { font-weight: 700; }
+  .anchor-grid .name span { color: var(--muted); font-size: 13px; }
+  input[type=number] {
+    width: 100%; font: inherit; font-variant-numeric: tabular-nums; padding: 8px 10px; color: var(--ink);
+    border: 1px solid var(--grid-strong); border-radius: var(--radius); background: var(--input-bg);
+  }
+  input[type=number]:focus-visible { outline: 3px solid var(--flag); outline-offset: 1px; }
+  input.bad { border-color: var(--err); }
+  .form-error { color: var(--err); font-size: 14px; min-height: 1.4em; margin: 14px 0 0; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+  dialog.small { width: min(360px, 92vw); padding: 20px 22px 18px; }
+  dialog.small h2 { font-size: 18px; margin-bottom: 10px; }
+
+  /* ---- small screens: the panel moves below the grid */
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 60vh auto; height: auto; }
+    html, body { height: auto; }
+    aside { border-left: 0; border-top: 1px solid var(--grid); overflow: visible; }
+  }
+</style>
+</head>
+<body>
+  <!-- the grid (a canvas that is drawn by the script below) and its zoom buttons -->
+  <section class="plan" id="planWrap">
+    <canvas id="plan" role="img" aria-label="2D grid showing the anchors and the rover"></canvas>
+    <div class="zoombar" role="group" aria-label="Zoom the grid">
+      <button type="button" class="tool" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" class="tool" id="zoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
+      <button type="button" class="tool fit" id="zoomFit" title="Fit everything in the window again" aria-label="Fit the grid to the window">Fit</button>
+      <button type="button" class="tool" id="themeBtn" title="Dark mode" aria-label="Switch dark mode on or off"></button>
+      <button type="button" class="tool" id="rotBtn" title="Rotate the map 90&deg; (view only - the rover does not move)" aria-label="Rotate the map view by 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 10A9 9 0 1 0 18 18.4"/></svg></button>
+    </div>
+  </section>
+
+  <!-- the side panel with numbers and buttons -->
+  <aside>
+    <header>
+      <div class="titlebox">
+        <h1>UWB rover position</h1>
+        <span class="conn"><span class="dot" id="connDot"></span><span id="connText">Connecting</span></span>
+      </div>
+      <div class="hicons">
+        <button type="button" class="icon" id="btnNotes" title="Updates and notifications" aria-label="Updates and notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge" id="notesBadge" hidden>0</span></button>
+        <button type="button" class="icon" id="btnErrors" title="Errors" aria-label="Errors" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="badge err" id="errorsBadge" hidden>0</span></button>
+      </div>
+    </header>
+    <!-- the two lists opened by the header icons -->
+    <div class="pop" id="popNotes" hidden role="dialog" aria-label="Updates and notifications">
+      <div class="pophead"><b>Updates and notifications</b><button type="button" class="link" data-clear="notes">Clear</button></div>
+      <ul id="listNotes"></ul>
+    </div>
+    <div class="pop errs" id="popErrors" hidden role="dialog" aria-label="Errors">
+      <div class="pophead"><b>Errors</b><button type="button" class="link" data-clear="errors">Clear</button></div>
+      <ul id="listErrors"></ul>
+    </div>
+
+    <section>
+      <h2>Anchor positions and distances</h2>
+      <table>
+        <thead><tr><th>Anchor</th><th>X (m)</th><th>Y (m)</th><th>Distance (m)</th><th title="Replies from this anchor in the last 10 s">Signal</th></tr></thead>
+        <tbody id="anchorRows"></tbody>
+      </table>
+      <p class="note" id="anchorSrc">Drawn and measured from A0.</p>
+      <div class="btnrow">
+        <button id="btnCalib" disabled>Auto-calibrate anchors</button>
+        <button class="quiet" id="btnEdit">Edit positions</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Drive the rover</h2>
+      <p class="note">Click anywhere to drive the rover.</p>
+      <p class="drive-state" id="driveState" role="status" aria-live="polite">No target set.</p>
+      <div class="btnrow">
+        <button class="quiet" id="btnStop">Stop / cancel target</button>
+        <div class="rover-line"><span class="dot" id="roverDot"></span><span id="roverText">Rover: connecting</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="btnrow" style="margin-top:0">
+        <button class="quiet withicon" id="btnRoverSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Rover settings</button>
+        <button class="quiet withicon" id="btnDisplay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Display</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Manual drive</h2>
+      <p class="note">Hold an arrow key (or a button below).</p>
+      <div class="pad" id="pad">
+        <button type="button" class="key" data-dir="f" title="Forward (Up arrow)" aria-label="Forward"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5 4 17h16z"/></svg></button>
+        <button type="button" class="key" data-dir="l" title="Turn left (Left arrow)" aria-label="Turn left"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 12 17 4v16z"/></svg></button>
+        <button type="button" class="key" data-dir="b" title="Back (Down arrow)" aria-label="Back"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 19 4 7h16z"/></svg></button>
+        <button type="button" class="key" data-dir="r" title="Turn right (Right arrow)" aria-label="Turn right"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 12 7 4v16z"/></svg></button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- rover settings window -->
+  <dialog id="dlgRover" class="small" aria-labelledby="dlgRoverTitle">
+    <h2 id="dlgRoverTitle">Rover settings</h2>
+    <label class="row">Straight speed (PWM) <input type="number" id="setDrive" min="85" max="255" step="1" style="width:90px"></label>
+    <p class="note">Also the speed of manual driving. Lower speeds stop more precisely.</p>
+    <div class="actions"><button type="button" class="quiet" data-close="dlgRover">Close</button><button type="button" id="btnSaveSettings">Save</button></div>
+  </dialog>
+  <!-- display settings window -->
+  <dialog id="dlgDisplay" class="small" aria-labelledby="dlgDisplayTitle">
+    <h2 id="dlgDisplayTitle">Display</h2>
+    <label class="row">Smoothing
+      <select id="smooth">
+        <option value="1" selected>Off (fastest)</option>
+        <option value="0.5">Light</option>
+        <option value="0.25">Medium</option>
+      </select>
+    </label>
+    <label class="row">Distance lines
+      <select id="lines"><option value="1" selected>Shown</option><option value="0">Hidden</option></select>
+    </label>
+    <p class="note" style="margin-top:12px"><a href="/log" download="rover-log.txt">Download the session log</a> (positions, commands, events)</p>
+    <div class="actions"><button type="button" class="quiet" data-close="dlgDisplay">Close</button></div>
+  </dialog>
+
+  <!-- pop-up where the anchor positions can be typed in by hand -->
+  <dialog id="setup" aria-labelledby="setupTitle">
+    <form id="anchorForm" novalidate>
+      <h2 id="setupTitle">Where are the anchors?</h2>
+      <p>Enter each anchor's position in metres, measured in one consistent frame. A0 is the master anchor and the origin: the rover's position is shown from A0.</p>
+      <div class="anchor-grid">
+        <span class="h">Anchor</span><span class="h">X (m)</span><span class="h">Y (m)</span>
+      </div>
+      <div class="anchor-grid" id="anchorInputs" style="margin-top:8px"></div>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="quiet" id="btnCancel">Cancel</button>
+        <button type="submit" id="btnSave">Save anchor positions</button>
+      </div>
+    </form>
+  </dialog>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);     // short name for "find this element"
+  const canvas = $('#plan');
+  const ctx = canvas.getContext('2d');
+  const NUM = 4;             // number of anchors
+  const STALE_MS = 5000;     // no reading for this long = tag data is stale
+  // colours used on the grid
+  const C = {
+    paper: '#EDF0F2', ink: '#16222E', muted: '#59697A', grid: '#D3DAE0', gridStrong: '#A9B5C0', flag: '#F0246E',
+    minor: 'rgba(169,181,192,0.28)', distLine: 'rgba(22,34,46,0.75)', domainFill: 'rgba(56,132,255,0.08)', domainEdge: 'rgba(31,78,140,0.5)',
+    veil: 'rgba(237,240,242,0.6)', card: 'rgba(248,249,250,0.97)', labelEdge: '#16222E',
+    rover: '#1FA855', roverGlow: 'rgba(31,168,85,0.85)', roverHalo: 'rgba(31,168,85,0.25)',   // the rover: green
+    amber: '#FFBF00', amberEdge: '#B37D00', amberGlow: 'rgba(255,191,0,0.9)',      // online anchors and rover: amber "light"
+    fade: 'rgba(22,34,46,0.35)', fadeEdge: 'rgba(22,34,46,0.5)', fadeText: 'rgba(22,34,46,0.5)'   // offline: faded black
+  };
+  const FONT = '"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+  // ------------------------------------------------------------ light / dark mode (button under the zoom buttons)
+  const SVG_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  const SVG_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const dark = theme === 'dark', css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+    Object.assign(C, { paper: v('--paper'), ink: v('--ink'), muted: v('--muted'), grid: v('--grid'), gridStrong: v('--grid-strong'), flag: v('--flag'),
+      minor: dark ? 'rgba(70,84,95,0.45)' : 'rgba(169,181,192,0.28)',
+      distLine: dark ? 'rgba(227,234,241,0.62)' : 'rgba(22,34,46,0.75)',
+      domainFill: dark ? 'rgba(90,160,255,0.10)' : 'rgba(56,132,255,0.08)',
+      domainEdge: dark ? 'rgba(130,180,255,0.6)' : 'rgba(31,78,140,0.5)',
+      veil: dark ? 'rgba(15,21,27,0.6)' : 'rgba(237,240,242,0.6)', card: dark ? 'rgba(26,35,44,0.97)' : 'rgba(248,249,250,0.97)',
+      labelEdge: dark ? '#0B1015' : '#16222E',
+      fade: dark ? 'rgba(227,234,241,0.35)' : 'rgba(22,34,46,0.35)', fadeEdge: dark ? 'rgba(227,234,241,0.5)' : 'rgba(22,34,46,0.5)',
+      fadeText: dark ? 'rgba(227,234,241,0.55)' : 'rgba(22,34,46,0.5)' });
+    const b = document.getElementById('themeBtn');
+    b.innerHTML = dark ? SVG_SUN : SVG_MOON; b.title = dark ? 'Light mode' : 'Dark mode';
+    dirty = true;
+  }
+
+  // Everything the page knows right now.
+  const S = {
+    masks: [],          // which anchors replied, last 60 cycles (for the Signal column)
+    anchors: null,      // as entered
+    rel: null,          // relative to A0 (what is drawn)
+    fix: null,          // latest reading from the server
+    fixAt: 0,           // performance.now() when it arrived
+    pos: null,          // position being displayed (after optional smoothing)
+    posAt: 0,
+    arrivals: [],       // arrival times, for the update-rate readout
+    nav: null,          // latest {target, navState, distance, headingDeg, bearingDeg, left, right, rover} from the server
+    calib: null,        // auto-calibration status from the server: {state: 'running' | 'done' | 'off', note, a0Known}
+    calibBase: 0,       // performance.now() minus the time the calibration has already been running (to show "x s so far")
+    view: null          // null = the grid fits everything by itself; otherwise {cx, cy, scale} = the view set by zooming / dragging
+  };
+  let ws = null, wsOpen = false, dirty = true;
+  let calibClickPending = false;   // the Auto-calibrate button was pressed and the server has not answered yet
+  let lastView = null;   // the view transform used in the most recent draw(), for turning a click into world coordinates
+
+  // ------------------------------------------------------------ errors and updates (the two icons in the header)
+  const LOG = { notes: [], errors: [] }, unread = { notes: 0, errors: 0 };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const popOf = (k) => document.getElementById(k === 'notes' ? 'popNotes' : 'popErrors');
+  function addMsg(kind, text) {
+    if (!text) return;
+    const L = LOG[kind];
+    if (L.length && L[0].text === text) return;                 // the same message twice in a row is shown once
+    L.unshift({ at: new Date(), text });
+    if (L.length > 80) L.pop();
+    if (popOf(kind).hidden) unread[kind]++;
+    renderMsgs(kind);
+  }
+  const addNote = (t) => addMsg('notes', t), addError = (t) => addMsg('errors', t);
+  function renderMsgs(kind) {
+    const badge = document.getElementById(kind + 'Badge');
+    badge.hidden = unread[kind] === 0; badge.textContent = unread[kind] > 99 ? '99+' : String(unread[kind]);
+    const list = document.getElementById(kind === 'notes' ? 'listNotes' : 'listErrors');
+    list.innerHTML = LOG[kind].length ? LOG[kind].map((m) => `<li><time>${m.at.toLocaleTimeString()}</time>${esc(m.text)}</li>`).join('')
+      : `<li class="empty">${kind === 'notes' ? 'No updates yet.' : 'No errors.'}</li>`;
+  }
+  function togglePop(kind) {
+    const pop = popOf(kind), other = popOf(kind === 'notes' ? 'errors' : 'notes');
+    other.hidden = true;
+    pop.hidden = !pop.hidden;
+    document.getElementById(kind === 'notes' ? 'btnNotes' : 'btnErrors').setAttribute('aria-expanded', String(!pop.hidden));
+    if (!pop.hidden) { unread[kind] = 0; renderMsgs(kind); }
+  }
+
+  // number -> text with 2 decimals (and never "-0.00")
+  const f2 = (v) => { const s = (Math.round(v * 100) / 100).toFixed(2); return s === '-0.00' ? '0.00' : s; };
+  const isStale = () => !S.fix || performance.now() - S.fixAt > STALE_MS;
+  // true while the anchors are measuring their own positions (the grid shows "Auto-calibration in Process")
+  const isCalibrating = () => !!(S.calib && S.calib.state === 'running');
+  // An anchor is ONLINE when it answered in the newest fresh reading (its distance is in the reading).
+  const anchorOnline = (i) => !!(S.fix && !isStale() && S.fix.ranges && S.fix.ranges[i] != null);
+  // The rover is ONLINE when the server heard its tag a moment ago (the same thing the "Rover: online" line says).
+  const roverOnline = () => !!(S.nav && S.nav.rover && S.nav.rover.online);
+
+  // ------------------------------------------------------------ connection
+  // Opens the WebSocket to the server and reconnects by itself if it drops.
+  function connect() {
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ui`);
+    ws.onopen = () => { wsOpen = true; setConn(true); };
+    ws.onclose = () => { wsOpen = false; setConn(false); setTimeout(connect, 1000); };
+    ws.onerror = () => {};
+    // every message from the server says what kind it is; hand it to the right function
+    ws.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m.type === 'fix') onFix(m);
+      else if (m.type === 'config') onConfig(m);
+      else if (m.type === 'nav') onNav(m);
+      else if (m.type === 'calib') onCalib(m);
+      else if (m.type === 'ack' && m.for === 'anchors') onAnchorAck(m);
+      else if (m.type === 'ack' && m.for === 'target') onTargetAck(m);
+      else if (m.type === 'ack' && m.for === 'calib') onCalibAck(m);
+      else if (m.type === 'settings') onSettings(m);
+      else if (m.type === 'ack' && m.for === 'settings') { if (m.ok) addNote('Rover settings saved.'); else addError(m.error); }
+      else if (m.type === 'ack' && (m.for === 'manual' || m.for === 'jog')) { if (!m.ok) { addError(m.error); manualSet(null); } }
+    };
+  }
+  let everConnected = false;
+  function setConn(on) {
+    if (on) { if (everConnected) addNote('Connected to the server again.'); everConnected = true; }
+    else if (everConnected) addError('Connection to the server lost - reconnecting…');
+    if (!on) manualSet(null);
+    $('#connDot').className = 'dot' + (on ? ' on' : ' bad');
+    $('#connText').textContent = on ? 'Server connected' : 'Reconnecting to server';
+    renderCalib(); dirty = true;
+  }
+
+  // The anchor layout arrived (or changed).
+  function onConfig(m) {
+    if (m.anchors && JSON.stringify(m.rel) !== JSON.stringify(S.rel)) addNote('Anchor positions updated' + (m.auto ? ' (measured by the anchors).' : '.'));
+    S.anchors = m.anchors; S.rel = m.rel;
+    S.auto = !!m.auto; S.source = m.source || null;   // auto: the anchors report their own positions
+    S.fix = null; S.pos = null; S.arrivals = [];
+    S.view = null;                                     // a new layout: let the grid fit everything again
+    $('#planWrap').classList.toggle('armed', !!S.rel && !isCalibrating());
+    renderPanel(); dirty = true;
+    if (S.anchors) { if (dlg.open) dlg.close(); }    // positions arrived (e.g. from the anchors): the dialog is no longer needed
+    else if (!S.auto) openSetup();                   // automatic calibration is off: the positions must be typed in
+  }
+
+  // A new position reading arrived.
+  function onFix(m) {
+    const now = performance.now();
+    S.fix = m; S.fixAt = now;
+    S.arrivals.push(now); if (S.arrivals.length > 8) S.arrivals.shift();
+    if (typeof m.mask === 'number') { S.masks.push(m.mask); if (S.masks.length > 60) S.masks.shift(); }
+    if (m.ok) {
+      const a = Number($('#smooth').value);
+      if (!S.pos || a >= 1 || now - S.posAt > STALE_MS) S.pos = [m.x, m.y];
+      else S.pos = [S.pos[0] + a * (m.x - S.pos[0]), S.pos[1] + a * (m.y - S.pos[1])];
+      S.posAt = now;
+    }
+    renderPanel(); dirty = true;
+  }
+
+  // The server says what the rover is doing (target, state, distance to go, online ...).
+  function onNav(m) {
+    S.nav = m;
+    renderPanel(); dirty = true;
+  }
+
+  // The server says whether the auto-calibration is running, finished or switched off.
+  function onCalib(m) {
+    S.calib = m;
+    S.calibBase = performance.now() - (m.elapsedMs || 0);
+    $('#planWrap').classList.toggle('armed', !!S.rel && !isCalibrating());
+    renderPanel(); dirty = true;
+  }
+
+  function onCalibAck(m) {
+    calibClickPending = false;
+    if (!m.ok) addError(m.error || 'Could not start the calibration.');
+    renderCalib();
+  }
+
+  function onTargetAck(m) {
+    if (!m.ok) addError(m.error || 'Could not set that target.');
+  }
+
+  // Sends a clicked point to the server as the rover's new target.
+  function sendTarget(x, y) {
+    if (!wsOpen) { addError('Not connected to the server. Try again in a moment.'); return; }
+    ws.send(JSON.stringify({ type: 'setTarget', x, y }));
+  }
+
+  // ------------------------------------------------------------ clicks on the grid
+  // A click sets the target - but not when the click was really the end of a drag, and not during auto-calibration.
+  canvas.addEventListener('click', (e) => {
+    if (dragMoved) return;
+    if (!S.rel || !lastView || isCalibrating()) return;
+    const rect = canvas.getBoundingClientRect();
+    const xcss = e.clientX - rect.left, ycss = e.clientY - rect.top;
+    // screen pixels -> metres on the grid
+    const u = lastView.cx + (xcss - lastView.W / 2) / lastView.scale;
+    const w = lastView.cy - (ycss - lastView.H / 2) / lastView.scale;
+    const [wx, wy] = fromV(u, w);                        // undo the map rotation: the target is in map metres
+    sendTarget(wx, wy);
+  });
+
+  $('#btnStop').addEventListener('click', () => {
+    if (!wsOpen) return;
+    manualSet(null);
+    ws.send(JSON.stringify({ type: 'cancelTarget' }));
+  });
+
+  // ------------------------------------------------------------ manual drive: arrow keys of the laptop, or the arrow buttons
+  // While a key / button is held the page tells the server every 150 ms; the server stops the rover 0.4 s after the last one,
+  // so a lost connection or a closed page can never leave the rover driving.
+  let manualDir = null, manualTimer = null;
+  const keyEls = Array.from(document.querySelectorAll('.key'));
+  function sendManual() { if (wsOpen) ws.send(JSON.stringify({ type: 'manual', d: manualDir })); }
+  function manualSet(d) {
+    if (d === manualDir) return;
+    manualDir = d;
+    keyEls.forEach((k) => k.classList.toggle('active', k.dataset.dir === d));
+    clearInterval(manualTimer); manualTimer = null;
+    sendManual();
+    if (d) manualTimer = setInterval(sendManual, 150);
+  }
+  keyEls.forEach((k) => {
+    k.addEventListener('pointerdown', (e) => { e.preventDefault(); k.setPointerCapture(e.pointerId); manualSet(k.dataset.dir); });
+    const up = () => { if (manualDir === k.dataset.dir) manualSet(null); };
+    k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); k.addEventListener('lostpointercapture', up);
+  });
+  const KEYS = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r' };
+  const held = [];                                  // arrow keys currently held, newest last
+  const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('dialog[open]');
+  window.addEventListener('keydown', (e) => {
+    const d = KEYS[e.key]; if (!d || typing(e)) return;
+    e.preventDefault();
+    if (!held.includes(d)) held.push(d);
+    manualSet(d);
+  });
+  window.addEventListener('keyup', (e) => {
+    const d = KEYS[e.key]; if (!d) return;
+    const i = held.indexOf(d); if (i >= 0) held.splice(i, 1);
+    manualSet(held.length ? held[held.length - 1] : null);
+  });
+  window.addEventListener('blur', () => { held.length = 0; manualSet(null); });
+
+  // rover settings and display windows
+  $('#btnRoverSettings').addEventListener('click', () => $('#dlgRover').showModal());
+  $('#btnDisplay').addEventListener('click', () => $('#dlgDisplay').showModal());
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.close).close()));
+
+  // header icons and the dark-mode button
+  $('#btnNotes').addEventListener('click', (e) => { e.stopPropagation(); togglePop('notes'); });
+  $('#btnErrors').addEventListener('click', (e) => { e.stopPropagation(); togglePop('errors'); });
+  document.querySelectorAll('[data-clear]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation(); const k = b.dataset.clear; LOG[k].length = 0; unread[k] = 0; renderMsgs(k); }));
+  document.addEventListener('click', (e) => {
+    for (const k of ['notes', 'errors']) { const pop = popOf(k); if (!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; } }
+  });
+  $('#rotBtn').addEventListener('click', () => {
+    ROT = (ROT + 1) % 4;
+    try { localStorage.setItem('uwbRot', String(ROT)); } catch (err) { /* not remembered */ }
+    S.view = null;                                   // fit the turned map to the window again
+    dirty = true;
+    addNote(ROT ? `Map view turned by ${ROT * 90}° (view only - the rover's coordinates do not change).` : 'Map view back to normal (A1 to the right).');
+  });
+  $('#themeBtn').addEventListener('click', () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('uwbTheme', t); } catch (err) { /* private mode: not remembered */ }
+    applyTheme(t);
+  });
+
+  // Rover settings
+  function onSettings(m) {
+    const st = m.settings || {};
+    if (document.activeElement !== $('#setDrive')) $('#setDrive').value = st.driveSpeed;
+    if (st.arriveCm) { S.arriveCm = st.arriveCm; dirty = true; }
+  }
+  $('#btnSaveSettings').addEventListener('click', () => {
+    if (!wsOpen) return;
+    ws.send(JSON.stringify({ type: 'setSettings', settings: { driveSpeed: Number($('#setDrive').value) } }));
+    $('#dlgRover').close();
+  });
+
+  // The Auto-calibrate button: ask the server to make the anchors measure themselves again.
+  $('#btnCalib').addEventListener('click', () => {
+    if (!wsOpen) return;
+    calibClickPending = true;
+    $('#btnCalib').disabled = true;                 // no double clicks; the server's answer switches it on again
+    ws.send(JSON.stringify({ type: 'recalibrate' }));
+    setTimeout(() => { calibClickPending = false; renderCalib(); }, 3000);   // in case the answer is lost
+  });
+
+  // ------------------------------------------------------------ zoom and move (the GRID only, never the whole page)
+  const MIN_SCALE = 6, MAX_SCALE = 4000;            // pixels per metre: the furthest the grid can zoom out / in
+  const clampScale = (s) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+
+  // The first time the user zooms or drags, freeze the current view so it stops following the rover by itself.
+  function holdView() {
+    if (!S.view && lastView) S.view = { cx: lastView.cx, cy: lastView.cy, scale: lastView.scale };
+    return !!S.view;
+  }
+  // Zoom by "factor" (above 1 = closer) around the screen point (px, py): that spot stays under the pointer.
+  function zoomAt(px, py, factor) {
+    if (!lastView || !holdView()) return;
+    const v = S.view, W = lastView.W, H = lastView.H;
+    const ns = clampScale(v.scale * factor);
+    const wx = v.cx + (px - W / 2) / v.scale;       // the metre position under the pointer
+    const wy = v.cy - (py - H / 2) / v.scale;
+    v.scale = ns;
+    v.cx = wx - (px - W / 2) / ns;
+    v.cy = wy + (py - H / 2) / ns;
+    dirty = true;
+  }
+  // Move the grid by dx, dy screen pixels.
+  function panBy(dx, dy) {
+    if (!holdView()) return;
+    S.view.cx -= dx / S.view.scale;
+    S.view.cy += dy / S.view.scale;
+    dirty = true;
+  }
+  const centreZoom = (factor) => { if (lastView) zoomAt(lastView.W / 2, lastView.H / 2, factor); };
+  const fitView = () => { S.view = null; dirty = true; };    // back to "show everything"
+
+  $('#zoomIn').addEventListener('click', () => centreZoom(1.4));
+  $('#zoomOut').addEventListener('click', () => centreZoom(1 / 1.4));
+  $('#zoomFit').addEventListener('click', fitView);
+
+  // Mouse wheel / trackpad over the grid = zoom the grid (and stop the browser from zooming the page).
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;      // lines / pages -> pixels
+    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * unit * (e.ctrlKey ? 0.01 : 0.0015)));
+  }, { passive: false });
+  // Ctrl + wheel (a trackpad pinch) anywhere else on the page must not zoom the page either.
+  document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  // Ctrl and + / - / 0 would zoom the whole page: use them for the grid instead.
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); centreZoom(1.4); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); centreZoom(1 / 1.4); }
+    else if (e.key === '0') { e.preventDefault(); fitView(); }
+  });
+
+  // Dragging with one finger / the mouse moves the grid; two fingers pinch to zoom it.
+  const pointers = new Map();          // the fingers / mouse currently on the grid: id -> {x, y}
+  let dragMoved = false;               // true once a press has turned into a drag (so it does not count as a click)
+  let downAt = null, pinchDist = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { dragMoved = false; downAt = { x: e.clientX, y: e.clientY }; }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y); dragMoved = true;
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 1) {
+      if (!dragMoved && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 5) return;   // still just a click
+      dragMoved = true; canvas.classList.add('dragging');
+      panBy(dx, dy);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), r = canvas.getBoundingClientRect();
+      if (pinchDist > 0) zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pinchDist);
+      pinchDist = d;
+    }
+  });
+  const endPointer = (e) => { pointers.delete(e.pointerId); pinchDist = 0; canvas.classList.remove('dragging'); };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  // ------------------------------------------------------------ side panel
+  // Fills in all the numbers and texts in the side panel from the latest data.
+  function renderPanel() {
+    const fx = S.fix, stale = isStale();
+    const good = !!(fx && fx.ok && S.pos) && !stale;
+
+    // the position is shown on the grid; problems with it go to the error list, other news to the updates list
+    let fixMsg = null;
+    if (S.anchors && !isCalibrating()) {
+      if (fx && stale) fixMsg = ['e', 'No data from the rover for 5 s. Check that it is on, synced to A0, and on Wi-Fi.'];
+      else if (fx && !fx.ok && fx.reason) fixMsg = ['e', fx.reason];
+      else if (fx && fx.ok && fx.dropped != null) fixMsg = ['n', `A${fx.dropped} was ignored because its distance did not fit.`];
+    }
+    const fixKey = fixMsg ? fixMsg.join('|') : null;
+    if (fixKey !== renderPanel.fixKey) { renderPanel.fixKey = fixKey; if (fixMsg) (fixMsg[0] === 'e' ? addError : addNote)(fixMsg[1]); }
+
+    // where the anchor layout came from
+    const srcNote = $('#anchorSrc');
+    srcNote.textContent = !S.anchors ? 'Not known yet.'
+      : S.source === 'auto' ? 'Set automatically by the anchors. A0 is the origin.'
+      : S.source === 'manual' ? 'Entered by hand. A0 is the origin.'
+      : S.source === 'saved' ? 'Loaded from the last saved layout. A0 is the origin.'
+      : 'Drawn and measured from A0.';
+
+    // table: where each anchor is and how far the rover is from it
+    $('#anchorRows').innerHTML = Array.from({ length: NUM }, (_, i) => {
+      const p = S.rel ? S.rel[i] : null;
+      const r = fx && !stale && fx.ranges ? fx.ranges[i] : null;
+      const n = S.masks.length, ok = S.masks.reduce((a, mk) => a + ((mk >> i) & 1), 0), pct = n ? Math.round((100 * ok) / n) : null;
+      const sig = pct === null ? '<td class="none">-</td>'
+        : `<td style="color:${pct >= 90 ? 'var(--ok)' : pct >= 70 ? '#C77C02' : 'var(--err)'};font-weight:700">${pct}%</td>`;
+      return `<tr><td>A${i}${i === 0 ? ' (origin)' : ''}</td><td>${p ? f2(p[0]) : '-'}</td><td>${p ? f2(p[1]) : '-'}</td>` +
+             (r == null ? '<td class="none">-</td>' : `<td>${f2(r)}</td>`) + sig + '</tr>';
+    }).join('');
+
+    renderCalib();
+    renderDrive();
+  }
+
+  // The Auto-calibration button (on / off, its text); status changes go to the updates list.
+  let calibKey = null;
+  function renderCalib() {
+    const c = S.calib, btn = $('#btnCalib');
+    const running = isCalibrating(), off = !!(c && c.state === 'off');
+    // the button stays usable while a calibration runs: pressing it then starts the calibration again from the beginning
+    if (!calibClickPending) btn.disabled = !wsOpen || !c || off;
+    btn.textContent = running ? 'Restart auto-calibration' : 'Auto-calibrate anchors';
+    const key = c ? c.state + '|' + (c.note || '') : null;
+    if (key !== calibKey) {
+      const wasRunning = !!(calibKey && calibKey.startsWith('running'));
+      calibKey = key;
+      if (c) {
+        if (off) addNote('Automatic calibration is switched off on the server (AUTO_ANCHORS=0): use "Edit anchor positions".');
+        else if (running && !wasRunning) addNote('Auto-calibration started: the anchors are measuring their positions (about 1 to 2 minutes; the rover cannot be driven meanwhile).');
+        else if (c.state === 'done' && wasRunning) addNote('Auto-calibration finished.');
+        if (c.note) addNote(c.note);
+      }
+    }
+  }
+
+  // What the rover is doing, in words (the text under "Drive the rover").
+  const NAV_TEXT = {
+    idle: 'No target set.',
+    'no-fix': 'Waiting for a position fix…',
+    'no-gyro': 'Waiting for the gyro…',
+    settling: 'Measuring the position…',
+    lifted: 'Rover lifted - paused.',
+    reversing: 'Backing up…',
+    probing: 'Measuring the heading…',
+    aligning: 'Turning to face the target…',
+    driving: 'Driving to the target…',
+    arrived: 'Arrived (within 10 cm).',
+    near: 'Stopped near the target.',
+    stuck: 'Could not reach the target.',
+    test: 'Test move…',
+    manual: 'Manual drive'
+  };
+
+  // Updates the "Drive the rover" box and the rover online / offline line.
+  function renderDrive() {
+    const nav = S.nav;
+    const online = !!(nav && nav.rover && nav.rover.online);
+    $('#roverDot').className = 'dot' + (online ? ' on' : online === false ? ' bad' : '');
+    const batt = nav && nav.rover && nav.rover.battV != null ? ` · battery ${nav.rover.battV.toFixed(2)} V` : '';
+    $('#roverText').textContent = nav ? `Rover ${online ? 'online' : 'offline'}${batt}` : 'Rover: connecting';
+
+    const state = nav ? nav.navState : 'idle';
+    let text = NAV_TEXT[state] || state;
+    const toGo = nav && nav.target && nav.distance != null && ['driving', 'aligning', 'settling', 'probing'].includes(state);
+    if (nav && state === 'driving' && nav.mode === 'drive' && nav.speed < 0) text = NAV_TEXT.reversing;
+    if (toGo) text = text.replace(/…$/, '') + ` - ${nav.distance.toFixed(2)} m to go`;
+    if (state === 'arrived') text = `Arrived (within ${S.arriveCm || 17} cm).`;
+    if (isCalibrating()) text = 'Calibrating the anchors…';
+    const offlineWithTarget = !!(nav && nav.target && !online && state !== 'idle');
+    if (offlineWithTarget && !renderDrive.offlineWarned) addError('The rover is offline, so it will not move until it reconnects.');
+    renderDrive.offlineWarned = offlineWithTarget;
+    $('#driveState').textContent = text;
+    $('#btnStop').disabled = !nav || (!nav.target && !['test', 'manual'].includes(nav.navState));
+    // changes worth remembering go to the updates / errors lists
+    if (nav) {
+      if (renderDrive.online !== undefined && online !== renderDrive.online) (online ? addNote : addError)(online ? 'Rover online.' : 'Rover offline (no data from it for 3 s).');
+      renderDrive.online = online;
+      const note = nav.rover && nav.rover.note;
+      if (note && note !== renderDrive.note) (/wiring|WIRING|turned AWAY|did NOT|BATTERY|RESTARTED|BEACON MISSING/i.test(note) ? addError : addNote)('Rover: ' + note);
+      renderDrive.note = note;
+      if (state !== renderDrive.state) {
+        if (state === 'arrived' && nav.target) addNote(`Arrived at the target (${f2(nav.target[0])}, ${f2(nav.target[1])}).`);
+        if (state === 'stuck') addError('Could not reach the target' + (nav.reason ? ': ' + nav.reason : '.'));
+        if (state === 'near') addNote('Stopped close to the target' + (nav.reason ? ': ' + nav.reason : '.'));
+        if (state === 'no-gyro') addError('No gyro heading from the rover - it waits until the MPU-6050 is back.');
+      }
+      renderDrive.state = state;
+    }
+  }
+
+  // Runs a few times a second: keeps "x s ago" and the update rate honest.
+  function renderAge() {
+    if (!S.fix) return;
+    const nowStale = isStale();
+    if (nowStale !== renderAge.stale) { renderAge.stale = nowStale; renderPanel(); dirty = true; }
+    else if (nowStale) renderPanel();
+  }
+  setInterval(renderAge, 250);
+  // While the auto-calibration runs: keep the spinner turning and the "x s so far" counting.
+  setInterval(() => { if (isCalibrating()) { dirty = true; renderCalib(); } }, 100);
+
+  // ------------------------------------------------------------ anchor entry
+  const dlg = $('#setup');
+  // builds the X / Y input boxes for the four anchors
+  function buildInputs() {
+    $('#anchorInputs').innerHTML = Array.from({ length: NUM }, (_, i) => `
+      <span class="name"><b>A${i}</b> <span>${i === 0 ? 'master, origin' : ''}</span></span>
+      <input type="number" step="any" inputmode="decimal" id="ax${i}" aria-label="A${i} X in metres" placeholder="0.00" required>
+      <input type="number" step="any" inputmode="decimal" id="ay${i}" aria-label="A${i} Y in metres" placeholder="0.00" required>`).join('');
+  }
+  // opens the pop-up, filled with the current positions
+  function openSetup() {
+    if (dlg.open) return;
+    for (let i = 0; i < NUM; i++) {
+      const p = S.anchors ? S.anchors[i] : (i === 0 ? [0, 0] : null);
+      $(`#ax${i}`).value = p ? p[0] : ''; $(`#ay${i}`).value = p ? p[1] : '';
+      $(`#ax${i}`).classList.remove('bad'); $(`#ay${i}`).classList.remove('bad');
+    }
+    $('#formError').textContent = '';
+    $('#btnCancel').hidden = !S.anchors && !S.auto;    // forced only when nothing else can supply the positions
+    $('#btnSave').disabled = false;
+    dlg.showModal();
+    $('#ax0').focus();
+  }
+  dlg.addEventListener('cancel', (e) => { if (!S.anchors && !S.auto) e.preventDefault(); });   // Esc cannot skip the first-run setup
+  dlg.addEventListener('close', () => { if (!S.anchors && !S.auto) setTimeout(openSetup, 0); }); // some browsers close on a repeated Esc: reopen
+  $('#btnCancel').addEventListener('click', () => dlg.close());
+  $('#btnEdit').addEventListener('click', openSetup);
+
+  // same rules as the server (the server checks again)
+  function checkAnchors(a) {
+    const cross = (p, q, r) => Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    for (let i = 0; i < NUM; i++) for (let j = i + 1; j < NUM; j++) {
+      if (Math.hypot(a[i][0] - a[j][0], a[i][1] - a[j][1]) < 0.01) return `A${i} and A${j} are at the same position.`;
+    }
+    let best = 0;
+    for (let i = 0; i < NUM; i++) for (let j = i + 1; j < NUM; j++) for (let k = j + 1; k < NUM; k++) best = Math.max(best, cross(a[i], a[j], a[k]));
+    if (best < 0.05) return 'The anchors are almost in a straight line. Spread them out so they form a triangle or square.';
+    return null;
+  }
+
+  // "Save anchor positions": check the numbers, then send them to the server.
+  $('#anchorForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const err = $('#formError');
+    const a = []; let firstBad = null;
+    for (let i = 0; i < NUM; i++) {
+      const row = [];
+      for (const id of [`#ax${i}`, `#ay${i}`]) {
+        const el = $(id), raw = el.value.trim(), v = Number(raw);
+        const good = raw !== '' && Number.isFinite(v) && Math.abs(v) <= 10000;
+        el.classList.toggle('bad', !good);
+        if (!good && !firstBad) firstBad = el;
+        row.push(v);
+      }
+      a.push(row);
+    }
+    if (firstBad) { err.textContent = 'Fill in X and Y for all four anchors, as numbers in metres.'; firstBad.focus(); return; }
+    const msg = checkAnchors(a);
+    if (msg) { err.textContent = msg; return; }
+    if (!wsOpen) { err.textContent = 'Not connected to the server. Try again in a moment.'; return; }
+    err.textContent = ''; $('#btnSave').disabled = true;
+    ws.send(JSON.stringify({ type: 'setAnchors', anchors: a }));
+  });
+
+  function onAnchorAck(m) {
+    $('#btnSave').disabled = false;
+    if (m.ok) dlg.close(); else $('#formError').textContent = m.error || 'The server rejected these positions.';
+  }
+
+  // ------------------------------------------------------------ drawing
+  // Makes the canvas as sharp as the screen allows (retina screens have more pixels than CSS pixels).
+  function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return [w, h];
+  }
+
+  // ------------------------------------------------------------ map rotation (view only, 90-degree steps)
+  // The map can be turned on screen so it matches how the room looks from where you stand. Only the drawing turns:
+  // positions, targets and the rover's own coordinates stay the same. ROT = number of 90-degree turns (counter-clockwise).
+  let ROT = 0;
+  try { ROT = (parseInt(localStorage.getItem('uwbRot'), 10) || 0) % 4; } catch (err) { ROT = 0; }
+  const toV = (x, y) => (ROT === 0 ? [x, y] : ROT === 1 ? [-y, x] : ROT === 2 ? [-x, -y] : [y, -x]);      // map -> view
+  const fromV = (u, w) => (ROT === 0 ? [u, w] : ROT === 1 ? [w, -u] : ROT === 2 ? [-u, -w] : [-w, u]);   // view -> map
+  // the grid numbers along the bottom / left edge: which map axis they show, and with which sign
+  const bottomAxis = () => (ROT % 2 === 0 ? 'x' : 'y'), leftAxis = () => (ROT % 2 === 0 ? 'y' : 'x');
+  const uSign = () => (ROT === 1 || ROT === 2 ? -1 : 1), wSign = () => (ROT >= 2 ? -1 : 1);
+
+  // Decides which part of the world is visible. Normally it fits the anchors, the tag and the target on screen.
+  // After the user zooms or drags (S.view is set) that chosen view is used instead, until "Fit" is pressed.
+  function makeView(W, H) {
+    if (S.view) {
+      const { cx, cy, scale } = S.view;
+      return withPt({ scale, cx, cy, W, H, tx: (x) => W / 2 + (x - cx) * scale, ty: (y) => H / 2 - (y - cy) * scale });
+    }
+    const pts = S.rel.map((p) => toV(p[0], p[1]));
+    if (S.pos) pts.push(toV(S.pos[0], S.pos[1]));
+    if (S.nav && S.nav.target) pts.push(toV(S.nav.target[0], S.nav.target[1]));
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+    const span = Math.max(maxX - minX, maxY - minY, 1);
+    const pad = Math.max(0.9, 0.18 * span);
+    minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+    const scale = Math.min(W / (maxX - minX), H / (maxY - minY));
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    return withPt({ scale, cx, cy, W, H, tx: (x) => W / 2 + (x - cx) * scale, ty: (y) => H / 2 - (y - cy) * scale });
+  }
+  // tx / ty work in view coordinates (the grid); pt(x, y) takes a MAP point (metres) and gives its screen position
+  function withPt(v) { v.pt = (x, y) => { const [u, w] = toV(x, y); return [v.tx(u), v.ty(w)]; }; return v; }
+
+  // Grid spacing: [big line every .. metres, small line every .. metres]. The first entry that is wide enough on screen wins,
+  // so zooming in gives a finer grid and zooming out a coarser one.
+  const STEPS = [[0.1, 0.02], [0.2, 0.05], [0.5, 0.1], [1, 0.2], [2, 0.5], [5, 1], [10, 2], [20, 5], [50, 10], [100, 20], [200, 50], [500, 100], [1000, 200], [5000, 1000], [20000, 5000]];
+  function pickStep(scale) { for (const s of STEPS) if (s[0] * scale >= 70) return s; return STEPS[STEPS.length - 1]; }
+  const tick = (v) => String(Math.round(v * 1000) / 1000);
+
+  // Draws text with a coloured outline around it so it stays readable on top of the grid lines.
+  function halo(text, x, y, font, color, align = 'left', edge = C.paper, edgeW = 4) {
+    ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = edgeW; ctx.strokeStyle = edge; ctx.lineJoin = 'round';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color; ctx.fillText(text, x, y);
+  }
+
+  function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+
+  // Path of a rectangle with rounded corners (used by the calibration message).
+  function roundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  // Splits a text into lines that fit a given width.
+  function wrapLines(text, maxW) {
+    const words = text.split(' '), lines = []; let cur = '';
+    for (const w of words) {
+      const t = cur ? cur + ' ' + w : w;
+      if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  // The message in the middle of the grid while the anchors calibrate: "Auto-calibration in Process".
+  function drawCalibration(W, H) {
+    const secs = Math.max(0, Math.floor((performance.now() - S.calibBase) / 1000));
+    const title = 'Auto-calibration in Process';
+    const lines1 = S.calib.a0Known ? 'The anchors are measuring the distances between each other.' : 'Waiting for anchor A0 to connect over Wi-Fi.';
+    const lines2 = `This takes about 1 to 2 minutes (${secs} s so far). The rover cannot be driven until it is done.`;
+
+    // fade the grid behind the message a little
+    ctx.fillStyle = C.veil; ctx.fillRect(0, 0, W, H);
+
+    const boxW = Math.min(W - 32, 520), inner = boxW - 48;
+    ctx.font = `700 24px ${FONT}`;
+    const titleSize = Math.max(16, Math.min(24, 24 * inner / ctx.measureText(title).width));
+    ctx.font = `400 15px ${FONT}`;
+    const body = [...wrapLines(lines1, inner), ...wrapLines(lines2, inner)];
+    const boxH = 40 + 56 + 14 + titleSize + 12 + body.length * 21 + 22;
+    const bx = (W - boxW) / 2, by = (H - boxH) / 2, cx = W / 2;
+
+    // the card
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.gridStrong; ctx.lineWidth = 1.5;
+    roundedRect(bx, by, boxW, boxH, 12); ctx.fill(); ctx.stroke();
+
+    // a turning ring so it is clear that something is going on
+    const sy = by + 40 + 24, ang = (performance.now() / 700) * Math.PI * 2;
+    ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.arc(cx, sy, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = C.amber; ctx.shadowColor = C.amberGlow; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(cx, sy, 20, ang, ang + Math.PI * 0.75); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.lineCap = 'butt';
+
+    // the words
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = C.ink; ctx.font = `700 ${titleSize}px ${FONT}`;
+    let ty = sy + 20 + 14 + titleSize;
+    ctx.fillText(title, cx, ty);
+    ctx.fillStyle = C.muted; ctx.font = `400 15px ${FONT}`;
+    ty += 12;
+    for (const l of body) { ty += 21; ctx.fillText(l, cx, ty); }
+  }
+
+  // Draws the whole grid: grid lines, distance lines, anchors, rover (tag), target, scale bar.
+  function draw() {
+    const [W, H] = sizeCanvas();
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+    // Nothing to draw yet (no anchor layout): show a message in the middle instead of a grid.
+    if (!S.rel) {
+      if (isCalibrating()) { drawCalibration(W, H); return; }
+      ctx.textAlign = 'center'; ctx.fillStyle = C.ink; ctx.font = `700 20px ${FONT}`;
+      ctx.fillText(!S.calib ? 'Connecting to the server' : S.auto ? 'Waiting for the anchors to find their positions' : 'Enter the anchor positions to start', W / 2, H / 2 - 8);
+      ctx.fillStyle = C.muted; ctx.font = `400 15px ${FONT}`;
+      ctx.fillText(!S.calib ? '' : S.auto ? 'Press "Auto-calibrate anchors", or use Edit anchor positions.'
+                          : 'The grid appears here, with A0 as the origin.', W / 2, H / 2 + 18);
+      return;
+    }
+
+    const v = makeView(W, H);
+    lastView = v;
+    $('#zoomFit').classList.toggle('on', !!S.view);        // "Fit" is lit while the view was set by hand
+    const [major, minor] = pickStep(v.scale);
+    const xMin = v.cx - W / 2 / v.scale, xMax = v.cx + W / 2 / v.scale;
+    const yMin = v.cy - H / 2 / v.scale, yMax = v.cy + H / 2 / v.scale;
+
+    // minor grid (the thin, light lines)
+    ctx.lineWidth = 1; ctx.strokeStyle = C.minor;
+    ctx.beginPath();
+    for (let k = Math.ceil(xMin / minor); k * minor <= xMax; k++) { const X = Math.round(v.tx(k * minor)) + 0.5; ctx.moveTo(X, 0); ctx.lineTo(X, H); }
+    for (let k = Math.ceil(yMin / minor); k * minor <= yMax; k++) { const Y = Math.round(v.ty(k * minor)) + 0.5; ctx.moveTo(0, Y); ctx.lineTo(W, Y); }
+    ctx.stroke();
+    // major grid (the stronger lines)
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let k = Math.ceil(xMin / major); k * major <= xMax; k++) { const X = Math.round(v.tx(k * major)) + 0.5; ctx.moveTo(X, 0); ctx.lineTo(X, H); }
+    for (let k = Math.ceil(yMin / major); k * major <= yMax; k++) { const Y = Math.round(v.ty(k * major)) + 0.5; ctx.moveTo(0, Y); ctx.lineTo(W, Y); }
+    ctx.stroke();
+
+    // The X and Y axis lines (with arrows and the "X (m)" / "Y (m)" titles) are gone on purpose: only the grid is drawn.
+    // The numbers (metres) are written along the bottom and left edge, so they stay readable wherever the grid is moved to.
+    for (let k = Math.ceil(xMin / major); k * major <= xMax; k++) {
+      const X = v.tx(k * major);
+      if (X < 26 || X > W - 12) continue;                         // keep clear of the corners
+      halo(tick(uSign() * k * major), X, H - 8, `400 12px ${FONT}`, C.muted, 'center');
+    }
+    for (let k = Math.ceil(yMin / major); k * major <= yMax; k++) {
+      const Y = v.ty(k * major);
+      if (Y < 14 || Y > H - 26) continue;
+      halo(tick(wSign() * k * major), 8, Y + 4, `400 12px ${FONT}`, C.muted, 'left');
+    }
+    if (ROT) {   // which map axis runs along each edge (only shown while the map is turned)
+      halo(bottomAxis() + ' (m)', W / 2, H - 24, `700 12px ${FONT}`, C.muted, 'center');
+      halo(leftAxis() + ' (m)', 8, 18, `700 12px ${FONT}`, C.muted, 'left');
+    }
+
+    // the area covered by the anchors: lines joining them (outline of all four) and a light fill inside
+    const hull = (() => {
+      const P = S.rel.map((p) => [p[0], p[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], hi = [];
+      for (const q of P) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+      for (const q of P.slice().reverse()) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+      return lo.slice(0, -1).concat(hi.slice(0, -1));
+    })();
+    if (hull.length >= 3) {
+      ctx.beginPath();
+      hull.forEach((p, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, ...v.pt(p[0], p[1])));
+      ctx.closePath();
+      ctx.fillStyle = C.domainFill; ctx.fill();
+      ctx.strokeStyle = C.domainEdge; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+
+    const fx = S.fix, stale = isStale();
+    const live = !!(fx && fx.ok && S.pos) && !stale;
+    const showLines = $('#lines').value === '1';
+
+    // dotted distance lines from the tag to each anchor, drawn under the markers
+    if (live && showLines) {
+      const T = v.pt(S.pos[0], S.pos[1]);
+      ctx.setLineDash([1, 7]); ctx.lineCap = 'round'; ctx.lineWidth = 2.6; ctx.strokeStyle = C.distLine;
+      for (let i = 0; i < NUM; i++) {
+        if (fx.ranges[i] == null) continue;
+        line(T[0], T[1], ...v.pt(S.rel[i][0], S.rel[i][1]));
+      }
+      ctx.setLineDash([]); ctx.lineCap = 'butt';
+      for (let i = 0; i < NUM; i++) {
+        if (fx.ranges[i] == null) continue;
+        const Ai = v.pt(S.rel[i][0], S.rel[i][1]), mx = (T[0] + Ai[0]) / 2, my = (T[1] + Ai[1]) / 2;
+        halo(`${f2(fx.ranges[i])} m`, mx, my - 6, `700 13px ${FONT}`, C.ink, 'center');
+      }
+    }
+
+    // line from the rover to its target, drawn under the markers
+    const target = S.nav && S.nav.target;
+    if (target && live) {
+      const T = v.pt(S.pos[0], S.pos[1]), G = v.pt(target[0], target[1]);
+      ctx.setLineDash([9, 6]); ctx.lineCap = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(240,36,110,0.55)';
+      line(T[0], T[1], G[0], G[1]);
+      ctx.setLineDash([]);
+    }
+
+    // anchors: a glowing AMBER square while the anchor is online, a faded black one while it is offline
+    for (let i = 0; i < NUM; i++) {
+      const [X, Y] = v.pt(S.rel[i][0], S.rel[i][1]);
+      const online = anchorOnline(i);
+      const s = 7;
+      if (online) { ctx.shadowColor = C.amberGlow; ctx.shadowBlur = 16; }
+      ctx.fillStyle = online ? C.amber : C.fade; ctx.strokeStyle = online ? C.amberEdge : C.fadeEdge; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.rect(X - s, Y - s, s * 2, s * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+      const sub = i === 0 ? 'origin' : `${f2(S.rel[i][0])}, ${f2(S.rel[i][1])}`;
+      // the label sits diagonally OUTSIDE the anchor area (away from its centre), so it never covers the lines
+      const cxw = S.rel.reduce((a, p) => a + p[0], 0) / NUM, cyw = S.rel.reduce((a, p) => a + p[1], 0) / NUM;
+      const Cs = v.pt(cxw, cyw), right = X >= Cs[0], above = Y <= Cs[1];
+      ctx.font = `400 12px ${FONT}`;
+      const wTxt = Math.max(ctx.measureText(sub).width, 24);
+      let toRight = right;
+      if (toRight && X + 14 + wTxt > W - 8) toRight = false;            // keep it on the screen
+      if (!toRight && X - 14 - wTxt < 8) toRight = true;
+      const LX = toRight ? X + 13 : X - 13, al = toRight ? 'left' : 'right';
+      const nameY = above ? Y - 27 : Y + 26, subY = above ? Y - 13 : Y + 40;
+      halo(`A${i}`, LX, nameY, `700 14px ${FONT}`, C.ink, al);
+      halo(sub, LX, subY, `400 12px ${FONT}`, C.muted, al);
+    }
+
+    // rover (the tag): amber while the rover is online, faded black while it is offline; the text is bigger than before
+    if (S.pos && fx) {
+      const [X, Y] = v.pt(S.pos[0], S.pos[1]);
+      const on = roverOnline();
+      ctx.globalAlpha = on ? (live ? 1 : 0.6) : 1;
+      if (on) { ctx.shadowColor = C.roverGlow; ctx.shadowBlur = 18; }
+      ctx.fillStyle = on ? C.roverHalo : 'rgba(128,128,128,0.10)'; ctx.beginPath(); ctx.arc(X, Y, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = on ? C.rover : C.fade; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(X, Y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+      ctx.globalAlpha = 1;
+      const label = `Rover  ${f2(S.pos[0])}, ${f2(S.pos[1])}`;
+      const LABEL_FONT = `700 19px ${FONT}`;
+      ctx.font = LABEL_FONT;
+      const flip = X + 18 + ctx.measureText(label).width > W - 8;
+      // amber letters need a dark outline to be readable on the light grid; the faded black ones use the normal light outline
+      if (on) halo(label, flip ? X - 18 : X + 18, Y - 20, LABEL_FONT, '#3BD877', flip ? 'right' : 'left', C.labelEdge, 5);
+      else halo(label, flip ? X - 18 : X + 18, Y - 20, LABEL_FONT, C.fadeText, flip ? 'right' : 'left');
+    }
+
+    // target marker: an outlined ring so it never gets confused with the filled tag dot
+    if (target) {
+      const [X, Y] = v.pt(target[0], target[1]);
+      ctx.strokeStyle = C.flag; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(X, Y, 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X - 16, Y); ctx.lineTo(X - 5, Y); ctx.moveTo(X + 5, Y); ctx.lineTo(X + 16, Y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X, Y - 16); ctx.lineTo(X, Y - 5); ctx.moveTo(X, Y + 5); ctx.lineTo(X, Y + 16); ctx.stroke();
+      // the stop radius (rover setting, 20 cm), to scale, so it's visible how large "close enough" actually is
+      ctx.setLineDash([2, 4]); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(240,36,110,0.5)';
+      ctx.beginPath(); ctx.arc(X, Y, ((S.arriveCm || 20) / 100) * v.scale, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      const label = `Target  ${f2(target[0])}, ${f2(target[1])}`;
+      ctx.font = `700 13px ${FONT}`;
+      const flip = X + 18 + ctx.measureText(label).width > W - 8;
+      halo(label, flip ? X - 18 : X + 18, Y + 5, `700 13px ${FONT}`, C.flag, flip ? 'right' : 'left');
+    }
+
+    // scale bar (shows how long one grid step is)
+    const barPx = major * v.scale, bx = W - 22 - barPx, by = H - 26;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by); ctx.lineTo(bx + barPx, by); ctx.lineTo(bx + barPx, by - 5); ctx.stroke();
+    halo(`${tick(major)} m`, bx + barPx, by - 10, `500 12px ${FONT}`, C.ink, 'right');
+
+    // while the anchors calibrate, the message goes on top of everything
+    if (isCalibrating()) drawCalibration(W, H);
+
+    // text version of the grid for screen readers
+    canvas.setAttribute('aria-label', 'Grid with origin at A0. ' + S.rel.map((p, i) => `A${i} at ${f2(p[0])}, ${f2(p[1])}`).join('; ') +
+      (live ? `. Rover at ${f2(S.pos[0])}, ${f2(S.pos[1])}.` : '.') +
+      (target ? ` Target at ${f2(target[0])}, ${f2(target[1])}.` : ' Click the grid to set a target for the rover.'));
+  }
+
+  // Redraws only when something changed ("dirty"), at most once per screen refresh.
+  function frame() {
+    if (dirty) { dirty = false; draw(); }
+    requestAnimationFrame(frame);
+  }
+  new ResizeObserver(() => { dirty = true; }).observe($('#planWrap'));
+  $('#lines').addEventListener('change', () => { dirty = true; });
+
+  // start everything
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('uwbTheme'); } catch (err) { /* not available */ }
+  applyTheme(savedTheme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  renderMsgs('notes'); renderMsgs('errors');
+  buildInputs();
+  renderPanel();
+  connect();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

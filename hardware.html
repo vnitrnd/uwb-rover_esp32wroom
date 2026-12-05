@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parts and specifications | UWB Rover</title><meta name="description" content="Features, specifications, bill of materials and the ESP32 UWB DW3000 board."><link rel="icon" href="assets/favicon.svg"><link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script>try{var t=localStorage.getItem('uwb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script></head><body><a class="skip" href="#main">Skip to the content</a><header class="site-header"><button class="icon-btn menu-btn" aria-label="Open the menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--signal)" stroke-width="1.4" opacity=".9"/><circle cx="16" cy="16" r="3.4" fill="var(--rover)"/><g fill="var(--lamp)"><circle cx="6.5" cy="6.5" r="2.2"/><circle cx="25.5" cy="6.5" r="2.2"/><circle cx="6.5" cy="25.5" r="2.2"/><circle cx="25.5" cy="25.5" r="2.2"/></g></svg><span>UWB Rover <small>docs</small></span></a><nav class="top-nav" aria-label="Main"><a href="getting-started.html">Get started</a><a href="hardware.html" aria-current="page">Hardware</a><a href="wiring.html">Wiring</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a><a href="downloads.html">Downloads</a></nav><div class="header-tools"><button class="search-trigger" aria-label="Search the documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn theme-btn" aria-label="Switch between light and dark"><svg class="theme-light-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-dark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button><a class="icon-btn" href="https://github.com/vnitrnd/uwb-rover" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a></div></header><div class="docs"><nav class="sidebar" aria-label="Documentation"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Start here</h2><ul><li><a href="getting-started.html">Getting started</a></li></ul><h2>Build</h2><ul><li><a href="hardware.html" aria-current="page">Parts and specifications</a></li><li><a href="wiring.html">Wiring and power</a></li></ul><h2>Understand</h2><ul><li><a href="how-it-works.html">How it works</a></li></ul><h2>Use</h2><ul><li><a href="dashboard.html">Using the dashboard</a></li><li><a href="results.html">Measured performance</a></li></ul><h2>Help</h2><ul><li><a href="faq.html">Troubleshooting FAQ</a></li><li><a href="reference.html">Reference</a></li></ul><h2>Project</h2><ul><li><a href="downloads.html">Downloads</a></li><li><a href="about.html">Team and license</a></li></ul></nav><main class="content" id="main"><h1>Parts and specifications</h1><p class="lede">One complete system is five identical ESP32 UWB boards (four anchors and the rover), a four-wheel rover with a
+gyro and two motor drivers, and a protected 12&nbsp;V battery. Everything is off the shelf; there is no custom circuit board.</p>
+
+<h2 id="features">Features<a class="anchor" href="#features" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Position from ultra-wideband two-way ranging to four anchors, about 5.5 times per second.</li>
+<li>Anchors that measure each other and compute their own layout: no tape measure, no survey.</li>
+<li>3-D position solver (the anchors hang higher than the tag) with outlier rejection and a motion-aware Kalman filter.</li>
+<li>Heading from an MPU-6050 gyro at 200&nbsp;Hz, referenced to the map by the rover's own UWB track. Any start direction.</li>
+<li>Turn on the spot at a controlled rate, then drive straight while holding the heading; stop within 20&nbsp;cm.</li>
+<li>Web dashboard served by the rover at <code>http://uwb-rover.local</code>, with manual arrow-key driving.</li>
+<li>Session log of every measurement and command, downloadable from the dashboard.</li>
+<li>3S battery management, fuse and main switch; low-battery warning on the dashboard.</li>
+</ul>
+
+<h2 id="specifications">Specifications<a class="anchor" href="#specifications" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap">
+<table><tbody>
+<tr><th scope="row">Radio</th><td>Qorvo DW3000, IEEE 802.15.4z UWB, channel 5 (6.5&nbsp;GHz), 6.8&nbsp;Mb/s</td></tr>
+<tr><th scope="row">Timestamp resolution</th><td>15.65&nbsp;ps (4.7&nbsp;mm of radio travel)</td></tr>
+<tr><th scope="row">Ranging scheme</th><td>single-sided two-way ranging with clock-offset correction; one broadcast poll, four replies</td></tr>
+<tr><th scope="row">Radio timetable</th><td>beacon from A0 every ≈171&nbsp;ms; poll 10&nbsp;ms later; replies after 2, 7, 12 and 17&nbsp;ms</td></tr>
+<tr><th scope="row">Position rate</th><td>5.5 per second (measured)</td></tr>
+<tr><th scope="row">Anchor self-calibration</th><td>200 readings per anchor pair, 1–2&nbsp;min, accepted when the fit error is ≤ 15&nbsp;cm</td></tr>
+<tr><th scope="row">Position noise, standing</th><td>median 0.2&nbsp;cm from one position to the next</td></tr>
+<tr><th scope="row">Heading</th><td>MPU-6050, ±1000&nbsp;°/s, Mahony filter at 200&nbsp;Hz; turns end with a mean error of 1.7°</td></tr>
+<tr><th scope="row">Stop radius</th><td>20&nbsp;cm (adjustable)</td></tr>
+<tr><th scope="row">Speed</th><td>0.52&nbsp;m/s at PWM 110, 0.92&nbsp;m/s at PWM 130; default straight speed PWM 115</td></tr>
+<tr><th scope="row">Control loops</th><td>motors and heading 100&nbsp;Hz, navigation 10&nbsp;Hz</td></tr>
+<tr><th scope="row">Rover computer</th><td>ESP32-WROVER, dual core 240&nbsp;MHz, 4&nbsp;MB PSRAM (1&nbsp;MB session log)</td></tr>
+<tr><th scope="row">Network</th><td>Wi-Fi 2.4&nbsp;GHz; mDNS name; HTTP page and WebSocket on the rover</td></tr>
+<tr><th scope="row">Rover supply</th><td>12&nbsp;V Li-ion 3S, 6400&nbsp;mAh, 3S BMS, 5&nbsp;A fuse; 5.0&nbsp;V buck for the electronics</td></tr>
+<tr><th scope="row">Anchor supply</th><td>5&nbsp;V USB, about 1.3&nbsp;m high on a tripod</td></tr>
+</tbody></table></div>
+
+<h2 id="bill-of-materials">Bill of materials<a class="anchor" href="#bill-of-materials" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap wide">
+<table>
+<thead><tr><th></th><th>Part</th><th class="num">Qty</th><th>Role and key specifications</th></tr></thead>
+<tbody>
+<tr><td><img src="assets/img/bom/bom_esp32.png" alt="" width="90"></td><td>Makerfabs ESP32 UWB DW3000 board</td><td class="num">5</td><td>Four anchors and the rover tag. ESP32 dual core 240&nbsp;MHz, Wi-Fi; DW3000 on SPI. The rover uses the WROVER version.</td></tr>
+<tr><td><img src="assets/img/bom/bom_mpu6050.png" alt="" width="80"></td><td>MPU-6050 (GY-521)</td><td class="num">1</td><td>Gyro (±1000&nbsp;°/s) and accelerometer (±2&nbsp;g), I²C 100&nbsp;kHz, address 0x68. On-board regulator accepts 5&nbsp;V.</td></tr>
+<tr><td><img src="assets/img/bom/bom_l298n.png" alt="" width="80"></td><td>L298N dual motor driver</td><td class="num">2</td><td>Front and rear. 5–35&nbsp;V, up to 2&nbsp;A per channel; loses 2–3&nbsp;V, so the motors see about 9–10&nbsp;V.</td></tr>
+<tr><td><img src="assets/img/bom/bom_motor.png" alt="" width="90"></td><td>BO gear motor with 65&nbsp;mm wheel</td><td class="num">4</td><td>Skid steer: the two motors on a side share one command.</td></tr>
+<tr><td></td><td>4WD chassis</td><td class="num">1</td><td>Acrylic deck; battery mounted low and centred.</td></tr>
+<tr><td></td><td>Li-ion pack, 12&nbsp;V, 6400&nbsp;mAh</td><td class="num">1</td><td>3S (12.6&nbsp;V full). Stop below about 9.9&nbsp;V.</td></tr>
+<tr><td></td><td>3S Li-ion BMS with balancing</td><td class="num">1</td><td>Over-charge, over-discharge, over-current and short-circuit protection; ≥ 10&nbsp;A continuous.</td></tr>
+<tr><td></td><td>12.6&nbsp;V CC/CV charger and DC socket</td><td class="num">1</td><td>Charges the pack through the BMS, 1–2&nbsp;A.</td></tr>
+<tr><td></td><td>5&nbsp;A fuse with holder, main switch</td><td class="num">1 each</td><td>Fuse directly after the BMS; switch rated ≥ 5&nbsp;A DC.</td></tr>
+<tr><td><img src="assets/img/bom/bom_buck.png" alt="" width="90"></td><td>Buck converter</td><td class="num">1</td><td>≥ 2&nbsp;A, set to 5.0&nbsp;V before the ESP32 is connected; 470&nbsp;µF at its output.</td></tr>
+<tr><td><img src="assets/img/bom/bom_powerbank.png" alt="" width="70"></td><td>USB supplies for the anchors</td><td class="num">4</td><td>5&nbsp;V; must not switch off at low current.</td></tr>
+<tr><td></td><td>Small parts</td><td class="num">–</td><td>2 × 10&nbsp;kΩ, 4 × 100&nbsp;nF ceramic, jumper J1, wire, tripods.</td></tr>
+</tbody></table></div>
+
+<h2 id="the-esp32-uwb-dw3000-board">The ESP32 UWB DW3000 board<a class="anchor" href="#the-esp32-uwb-dw3000-board" aria-label="Link to this section">#</a></h2>
+<figure class="wide"><img src="assets/img/board.jpg" alt="The Makerfabs ESP32 UWB DW3000 board with the DW3000 UWB module and the ESP32 module labelled" class="zoomable">
+<figcaption>All five radios are this board. The shielded DW3000 module with its chip antenna does the time-critical part of ranging in hardware; the ESP32 runs everything else.</figcaption></figure>
+<p>The DW3000 transmits at a scheduled moment and timestamps the arrival of every frame with 15.65&nbsp;ps resolution, so the software
+never has to be fast enough to measure nanoseconds. Mount all five boards the same way, with the UWB antenna in clear view and
+away from metal, the battery and the motors: their antenna patterns then match, and the distances stay consistent.</p>
+<figure class="wide"><img src="assets/fig/fig_dw.svg" class="on-white zoomable" alt="Block diagram of the DW3000: analogue transmit and receive front ends, digital baseband with preamble detector, frame decoder and carrier integrator, timing with the system time counter and timestamp unit, and the SPI host interface to the ESP32">
+<figcaption>Inside the DW3000. The timestamp unit and the carrier integrator (which measures the other radio's clock offset) are what make accurate two-way ranging possible.</figcaption></figure>
+
+<h2 id="the-rover">The rover<a class="anchor" href="#the-rover" aria-label="Link to this section">#</a></h2>
+<div class="photo-row">
+<figure><img src="assets/img/rover_side.jpg" alt="The rover from the side" class="zoomable"><figcaption>Side view: the tag board sits at the front edge of the breadboard.</figcaption></figure>
+<figure><img src="assets/img/rover_top.jpg" alt="The rover from above" class="zoomable"><figcaption>From above: both L298N drivers on the deck, buck converter at the right.</figcaption></figure>
+</div>
+<p>The four-wheel chassis turns by driving the two sides in opposite directions and letting the wheels slip sideways. Because
+the way it turns depends on the floor and the load, the firmware does not rely on a turning model: it closes the loop on the gyro
+and turns at a controlled number of degrees per second. Braking hard from full speed shifts the load forward and makes the wheels
+skid, so the motor power is ramped gently (300 PWM/s up, 700 PWM/s down) and the active brake is used only below PWM 120.</p>
+
+<h2 id="recommended-upgrades">Recommended upgrades<a class="anchor" href="#recommended-upgrades" aria-label="Link to this section">#</a></h2>
+<p>The test logs point to three changes that matter more than any further software change:</p>
+<ul>
+<li><b>Gyro supply.</b> Power the MPU-6050 from the 5&nbsp;V buck output instead of the ESP32's 3.3&nbsp;V pin. Its I²C lines stay at 3.3&nbsp;V, so this is safe, and it separates the gyro from the supply of the Wi-Fi and the radio.</li>
+<li><b>Tag on a mast.</b> A tag 30–50&nbsp;cm above the rover, away from the battery and motors, gives markedly less scattered distances.</li>
+<li><b>Anchor power.</b> Supplies that never switch off, especially for A0.</li>
+</ul>
+<p>Further options: a MOSFET motor driver (TB6612FNG) instead of the L298N, slower motors for gentler approaches, and wheel encoders for odometry.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="getting-started.html"><small>Previous</small>Getting started</a><a class="next" href="wiring.html"><small>Next</small>Wiring and power</a></nav></main><aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="h2"><a href="#features">Features</a></li><li class="h2"><a href="#specifications">Specifications</a></li><li class="h2"><a href="#bill-of-materials">Bill of materials</a></li><li class="h2"><a href="#the-esp32-uwb-dw3000-board">The ESP32 UWB DW3000 board</a></li><li class="h2"><a href="#the-rover">The rover</a></li><li class="h2"><a href="#recommended-upgrades">Recommended upgrades</a></li></ul></aside></div><footer class="site-footer"><div class="inner"><div><strong>UWB-Based Autonomous Navigation Rover for Underground Mines</strong><br>IoT Minor Project, Department of Electronics and Communication Engineering,<br>Visvesvaraya National Institute of Technology, Nagpur.</div><div>Chirag Patel and Srijan Kashyap<br>Guided by Prof. A. Bhurane</div><div>Code under MIT, hardware under CERN-OHL-P v2, documentation under CC BY 4.0.<br><a href="https://github.com/vnitrnd/uwb-rover">Source on GitHub</a><br><a href="about.html">Team and license</a></div></div></footer><dialog class="search-dialog" aria-label="Search"><input type="search" placeholder="Search the documentation" aria-label="Search terms"><ul class="search-results"></ul></dialog><script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script></body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Getting started | UWB Rover</title><meta name="description" content="Install the software, flash the boards, place the anchors and drive to your first target."><link rel="icon" href="assets/favicon.svg"><link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script>try{var t=localStorage.getItem('uwb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script></head><body><a class="skip" href="#main">Skip to the content</a><header class="site-header"><button class="icon-btn menu-btn" aria-label="Open the menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--signal)" stroke-width="1.4" opacity=".9"/><circle cx="16" cy="16" r="3.4" fill="var(--rover)"/><g fill="var(--lamp)"><circle cx="6.5" cy="6.5" r="2.2"/><circle cx="25.5" cy="6.5" r="2.2"/><circle cx="6.5" cy="25.5" r="2.2"/><circle cx="25.5" cy="25.5" r="2.2"/></g></svg><span>UWB Rover <small>docs</small></span></a><nav class="top-nav" aria-label="Main"><a href="getting-started.html" aria-current="page">Get started</a><a href="hardware.html">Hardware</a><a href="wiring.html">Wiring</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a><a href="downloads.html">Downloads</a></nav><div class="header-tools"><button class="search-trigger" aria-label="Search the documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn theme-btn" aria-label="Switch between light and dark"><svg class="theme-light-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-dark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button><a class="icon-btn" href="https://github.com/vnitrnd/uwb-rover" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a></div></header><div class="docs"><nav class="sidebar" aria-label="Documentation"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Start here</h2><ul><li><a href="getting-started.html" aria-current="page">Getting started</a></li></ul><h2>Build</h2><ul><li><a href="hardware.html">Parts and specifications</a></li><li><a href="wiring.html">Wiring and power</a></li></ul><h2>Understand</h2><ul><li><a href="how-it-works.html">How it works</a></li></ul><h2>Use</h2><ul><li><a href="dashboard.html">Using the dashboard</a></li><li><a href="results.html">Measured performance</a></li></ul><h2>Help</h2><ul><li><a href="faq.html">Troubleshooting FAQ</a></li><li><a href="reference.html">Reference</a></li></ul><h2>Project</h2><ul><li><a href="downloads.html">Downloads</a></li><li><a href="about.html">Team and license</a></li></ul></nav><main class="content" id="main"><h1>Getting started</h1><!-- js: config.js -->
+<p class="lede">From a box of parts to the rover driving to a point you click. Plan an afternoon for the first build; once
+everything is wired, setting up a new area takes about five minutes.</p>
+
+<h2 id="what-you-need">What you need<a class="anchor" href="#what-you-need" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Item</th><th class="num">Qty</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Makerfabs ESP32 UWB DW3000 board</td><td class="num">5</td><td>4 anchors + 1 rover tag. The rover needs the <b>ESP32-WROVER</b> version (it has PSRAM for the log).</td></tr>
+<tr><td>MPU-6050 (GY-521) gyro</td><td class="num">1</td><td>I²C, on GPIO 21/22</td></tr>
+<tr><td>L298N dual motor driver</td><td class="num">2</td><td>front and rear, inputs in parallel</td></tr>
+<tr><td>BO gear motors + 65&nbsp;mm wheels, 4WD chassis</td><td class="num">4</td><td>skid steer</td></tr>
+<tr><td>12&nbsp;V Li-ion pack (3S, 6400&nbsp;mAh) and 3S BMS</td><td class="num">1</td><td>with 5&nbsp;A fuse, main switch and a 12.6&nbsp;V charger</td></tr>
+<tr><td>Buck converter, set to 5.0&nbsp;V</td><td class="num">1</td><td>≥ 2&nbsp;A, for the ESP32 and gyro</td></tr>
+<tr><td>Tripods or stands, about 1.3&nbsp;m</td><td class="num">4</td><td>one per anchor</td></tr>
+<tr><td>5&nbsp;V USB supplies for the anchors</td><td class="num">4</td><td>must not switch off at low current</td></tr>
+<tr><td>A 2.4&nbsp;GHz Wi-Fi network</td><td class="num">1</td><td>a router or a phone hotspot that lets devices see each other</td></tr>
+</tbody></table></div>
+<p>The complete list with specifications is on <a href="hardware.html">Parts and specifications</a>; the wiring, including
+the battery management system, is on <a href="wiring.html">Wiring and power</a>.</p>
+
+<h2 id="install">1. Install the software<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Install <a href="https://www.arduino.cc/en/software">Arduino IDE 2</a>.</li>
+<li>Open <b>File → Preferences</b> and add this to <b>Additional boards manager URLs</b>:
+<pre><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></pre></li>
+<li>Open <b>Boards Manager</b>, search for <b>esp32</b> and install <b>esp32 by Espressif Systems</b>, version <b>3.x</b>.</li>
+<li>Copy the <code>Dw3000</code> folder from the <a href="https://github.com/Makerfabs/Makerfabs-ESP32-UWB-DW3000">Makerfabs repository</a> into <code>Documents/Arduino/libraries</code>.</li>
+<li>In <b>Library Manager</b>, install <b>ESP Async WebServer</b> and <b>Async TCP</b>, both by <b>ESP32Async</b>.</li>
+<li>Download and unzip the <a href="downloads.html">firmware package</a>.</li>
+</ol>
+<div class="warn"><strong>Remove old copies.</strong> Older versions of the two web-server libraries by another author do not compile with
+the ESP32 core 3.x. If you have them in <code>Documents/Arduino/libraries</code>, delete them.</div>
+
+<h2 id="settings">2. Make your settings file<a class="anchor" href="#settings" aria-label="Link to this section">#</a></h2>
+<p>Fill in the form. It writes <code>rover_config.h</code> for the rover and the three lines each anchor needs.
+Everything stays in your browser.</p>
+<form class="panel" id="cfg" autocomplete="off" onsubmit="return false">
+  <div class="form-grid">
+    <label>Wi-Fi name<input type="text" name="ssid" value="" placeholder="your-wifi" spellcheck="false"><span class="hint">2.4&nbsp;GHz only; same network for the rover, A0 and your phone</span></label>
+    <label>Wi-Fi password<input type="text" name="pass" value="" placeholder="your-password" spellcheck="false"><span class="hint">leave empty for an open network</span></label>
+    <label>Rover name<input type="text" name="host" value="uwb-rover" spellcheck="false"><span class="hint">page address: <b id="cfg-url">http://uwb-rover.local</b></span></label>
+    <label>Anchor antenna height (m)<input type="number" name="ah" value="1.319" step="0.001" min="0.2" max="5"></label>
+    <label>Tag antenna height (m)<input type="number" name="th" value="0.245" step="0.001" min="0" max="2"></label>
+    <label>Tag offset forward / left (m)<span style="display:flex;gap:8px"><input type="number" name="tox" value="0" step="0.01" style="width:50%"><input type="number" name="toy" value="0" step="0.01" style="width:50%"></span><span class="hint">0, 0 if the tag sits above the turning centre</span></label>
+  </div>
+  <div class="form-grid">
+    <label class="check-inline"><input type="checkbox" name="calib" checked> Re-calibrate the anchors at every rover start</label>
+    <label class="check-inline"><input type="checkbox" name="keep" checked> Keep the heading over a restart</label>
+    <label class="check-inline"><input type="checkbox" name="known"> Always switched on facing a known direction</label>
+    <label>Start heading (°, 0 = towards A1)<input type="number" name="sdeg" value="0" step="1" min="-180" max="180" disabled></label>
+  </div>
+  <p id="cfg-msg" class="warn" role="alert" tabindex="-1" hidden></p>
+  <h3 data-notoc id="rover-config-h">rover_config.h<a class="anchor" href="#rover-config-h" aria-label="Link to this section">#</a></h3>
+  <pre><code id="cfg-out"></code></pre>
+  <p><button type="button" class="btn primary" id="cfg-dl">Download rover_config.h</button></p>
+  <h3 data-notoc id="anchor-sketch-lines">Anchor sketch lines<a class="anchor" href="#anchor-sketch-lines" aria-label="Link to this section">#</a></h3>
+  <div class="chips" role="radiogroup" aria-label="Anchor">
+    <label class="chip"><input type="radio" name="anchor" value="A0" checked> A0 (origin)</label>
+    <label class="chip"><input type="radio" name="anchor" value="A1"> A1</label>
+    <label class="chip"><input type="radio" name="anchor" value="A2"> A2</label>
+    <label class="chip"><input type="radio" name="anchor" value="A3"> A3</label>
+  </div>
+  <pre><code id="anchor-out"></code></pre>
+</form>
+<p>Copy the downloaded <code>rover_config.h</code> into the <code>UWB_Rover_OnBoard</code> folder, replacing the one that is there.</p>
+
+<h2 id="flash-anchors">3. Flash the anchors<a class="anchor" href="#flash-anchors" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Open <code>anchor_p2p_calibration/anchor_p2p_calibration.ino</code>.</li>
+<li>Replace the <code>WIFI_SSID</code>, <code>WIFI_PASS</code> and <code>ANCHOR_ID</code> lines with the ones generated above for <b>A0</b>.</li>
+<li>Choose the board that matches the module on your anchor (<b>ESP32 Dev Module</b> for the WROOM version, <b>ESP32 Wrover Module</b> for the WROVER version) and upload.</li>
+<li>Repeat for A1, A2 and A3, changing only the <code>ANCHOR_ID</code>. <b>Label each board</b> with a marker as you go.</li>
+</ol>
+<div class="tip"><strong>Only A0 needs Wi-Fi.</strong> A0 is the origin of the map, sends the radio beacon that keeps everyone in step,
+and sends the measured anchor layout to the rover. A1 to A3 only range.</div>
+
+<h2 id="check-wiring">4. Check the wiring<a class="anchor" href="#check-wiring" aria-label="Link to this section">#</a></h2>
+<p>Before the full firmware, run the test sketch. It needs no UWB and no Wi-Fi, so a wiring fault cannot hide behind anything else.</p>
+<ol>
+<li>Battery off, jumper J1 open, USB connected. Upload <code>RoverWiringTest</code>.</li>
+<li>Open the Serial Monitor at <b>115200 baud</b>, line ending <b>Newline</b>. Switch the battery on and keep the rover still for 2&nbsp;s.</li>
+<li>Wheels lifted: <kbd>f</kbd> must turn all four wheels forward, <kbd>b</kbd> all backward. Swap a motor's two wires if one turns the wrong way.</li>
+<li>On the floor: <kbd>l</kbd> must turn the rover left. If it turns right, set <code>SWAP_SIDES 1</code>.</li>
+</ol>
+
+<h2 id="flash-rover">5. Flash the rover<a class="anchor" href="#flash-rover" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Open <code>UWB_Rover_OnBoard/UWB_Rover_OnBoard.ino</code>. The other files open as tabs.</li>
+<li>In the <b>Tools</b> menu choose <b>Board: ESP32 Wrover Module</b> and <b>Partition Scheme: Huge APP (3MB No OTA/1MB SPIFFS)</b>.</li>
+<li>Upload. If it stops at <code>Connecting…</code>, hold the <b>FLASH</b> (BOOT) button until writing starts.</li>
+<li>The Serial Monitor (115200 baud) then shows the page address and the rover's IP address, for example:</li>
+</ol>
+<pre><code>Open the page: http://uwb-rover.local   (or http://192.168.1.23)</code></pre>
+<p>The firmware uses about 1.23&nbsp;MB of the 3&nbsp;MB application space and 15&nbsp;% of the RAM.</p>
+
+<h2 id="place-the-anchors">6. Place the anchors<a class="anchor" href="#place-the-anchors" aria-label="Link to this section">#</a></h2>
+<figure class="wide"><img src="assets/img/test_area.jpg" alt="Four anchors on tripods at the corners of a corridor, with the rover between them" class="zoomable">
+<figcaption>Four anchors at the corners of the test area, all at the same height. The rover can reach any point between them.</figcaption></figure>
+<ul>
+<li>Put the anchors at the <b>corners</b> of the area the rover must reach, not along one wall.</li>
+<li><b>A0</b> is the origin. <b>A1</b> lies along the +x direction from A0. <b>A2</b> and <b>A3</b> are on the +y side, so A0 → A1 → A2/A3 runs counter-clockwise seen from above.</li>
+<li>All antennas at the <b>same height</b> (about 1.3&nbsp;m), pointing up, with a clear view of the area.</li>
+<li>Use supplies that never switch off, especially for A0: it also keeps the radio timetable.</li>
+</ul>
+
+<h2 id="drive">7. Switch on and drive<a class="anchor" href="#drive" aria-label="Link to this section">#</a></h2>
+<ol class="steps">
+<li><h4>Switch on A1, A2 and A3, then A0</h4><p>A0 waits a few seconds and starts the beacon.</p></li>
+<li><h4>Switch on the rover</h4><p>Anywhere in the area, at least 1&nbsp;m from every anchor, facing any direction. Keep it still for 2&nbsp;s while the gyro calibrates.</p></li>
+<li><h4>Open the dashboard</h4><p>Go to <code>http://uwb-rover.local</code> on a phone or laptop on the same Wi-Fi. Android browsers need the IP address from the Serial Monitor instead.</p></li>
+<li><h4>Wait for the calibration</h4><p>The anchors measure each other for one to two minutes. The map then shows the four anchors and the rover.</p></li>
+<li><h4>Click a target</h4><p>The rover measures, turns, drives and stops within 20&nbsp;cm. Before its first trip it may drive about 0.5&nbsp;m straight ahead to learn its heading, so keep that space clear.</p></li>
+</ol>
+<p>Stop at any time with <b>Stop / cancel target</b>. Drive by hand with the arrow pad or your keyboard's arrow keys.
+The <a href="dashboard.html">dashboard guide</a> explains every control.</p>
+
+<h2 id="optional-calibrate-the-gyro-scale">Optional: calibrate the gyro scale<a class="anchor" href="#optional-calibrate-the-gyro-scale" aria-label="Link to this section">#</a></h2>
+<p>An MPU-6050 can measure turns up to about 3&nbsp;% wrong. If the rover's 90° turns look visibly off:</p>
+<ol>
+<li>Mark the rover's direction with tape and type <kbd>c</kbd> in the Serial Monitor.</li>
+<li>Turn the rover <b>by hand</b>, slowly, exactly five full turns counter-clockwise, back onto the mark.</li>
+<li>Type <kbd>p</kbd>. It prints the <code>YAW_SCALE</code> value to put into the rover sketch. Upload again and check with <kbd>q</kbd>.</li>
+</ol>
+<nav class="pager" aria-label="Previous and next page"><a class="next" href="hardware.html"><small>Next</small>Parts and specifications</a></nav></main><aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="h2"><a href="#what-you-need">What you need</a></li><li class="h2"><a href="#install">1. Install the software</a></li><li class="h2"><a href="#settings">2. Make your settings file</a></li><li class="h2"><a href="#flash-anchors">3. Flash the anchors</a></li><li class="h2"><a href="#check-wiring">4. Check the wiring</a></li><li class="h2"><a href="#flash-rover">5. Flash the rover</a></li><li class="h2"><a href="#place-the-anchors">6. Place the anchors</a></li><li class="h2"><a href="#drive">7. Switch on and drive</a></li><li class="h2"><a href="#optional-calibrate-the-gyro-scale">Optional: calibrate the gyro scale</a></li></ul></aside></div><footer class="site-footer"><div class="inner"><div><strong>UWB-Based Autonomous Navigation Rover for Underground Mines</strong><br>IoT Minor Project, Department of Electronics and Communication Engineering,<br>Visvesvaraya National Institute of Technology, Nagpur.</div><div>Chirag Patel and Srijan Kashyap<br>Guided by Prof. A. Bhurane</div><div>Code under MIT, hardware under CERN-OHL-P v2, documentation under CC BY 4.0.<br><a href="https://github.com/vnitrnd/uwb-rover">Source on GitHub</a><br><a href="about.html">Team and license</a></div></div></footer><dialog class="search-dialog" aria-label="Search"><input type="search" placeholder="Search the documentation" aria-label="Search terms"><ul class="search-results"></ul></dialog><script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script><script src="assets/config.js" defer></script></body></html>
