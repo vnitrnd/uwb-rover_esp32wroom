@@ -149,9 +149,10 @@ firmware/               the firmware source
 
 IoT Minor Project, Department of Electronics and Communication Engineering, Visvesvaraya National Institute of Technology (VNIT), Nagpur.
 
+- Guide:Dr. Ankit A. Bhurane 
 - Chirag Patel
 - Srijan Kashyap
-- Guide: Prof. A. Bhurane
+
 
 ## License
 
