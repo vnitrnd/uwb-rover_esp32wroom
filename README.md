@@ -4,7 +4,7 @@ An open-source rover that finds its own position with **ultra-wideband (UWB) rad
 web page, without GPS. Four self-surveying anchors define the map; the rover's ESP32 does the positioning, the navigation, the
 motor control **and serves the dashboard itself** at `http://uwb-rover.local`.
 
-**Documentation:** https://vnitrnd.github.io/uwb-rover_esp32wroom/
+**Documentation:** https://vnitrnd.github.io/uwb-rover_esp32wrover/
 
 ![The rover](assets/img/rover_side.jpg)
 
@@ -45,13 +45,13 @@ firmware/               the firmware source
 1. Arduino IDE 2 with **esp32 by Espressif Systems 3.x**, the Makerfabs `Dw3000` library, and **ESP Async WebServer** +
    **Async TCP** by ESP32Async.
 2. Fill in your Wi-Fi with the settings generator on the
-   [Getting started](https://vnitrnd.github.io/uwb-rover/getting-started.html#settings) page.
+   [Getting started](https://vnitrnd.github.io/uwb-rover_esp32wrover/getting-started.html#settings) page.
 3. Flash the four anchors (`ANCHOR_ID` 0xA0–0xA3) and the rover (board **ESP32 Wrover Module**, partition **Huge APP**).
 4. Place the anchors at the corners of the area, switch on A1–A3, then A0, then the rover.
 5. Open `http://uwb-rover.local`, wait for the calibration, click a target.
 
 Full instructions, wiring with the BMS, and a troubleshooting FAQ are on the
-[documentation site](https://vnitrnd.github.io/uwb-rover/).
+[documentation site](https://vnitrnd.github.io/uwb-rover_esp32wrover/).
 
 ## Team
 
