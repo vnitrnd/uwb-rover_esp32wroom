@@ -4,7 +4,7 @@ An open-source rover that finds its own position with **ultra-wideband (UWB) rad
 web page, without GPS. Four self-surveying anchors define the map; the rover's ESP32 does the positioning, the navigation, the
 motor control **and serves the dashboard itself** at `http://uwb-rover.local`.
 
-**Documentation:** https://vnitrnd.github.io/uwb-rover_esp32wroom/
+**Documentation:** https://vnitrnd.github.io/uwb-rover_esp32wrover/
 
 ![The rover](assets/img/rover_side.jpg)
 
@@ -57,10 +57,10 @@ Full instructions, wiring with the BMS, and a troubleshooting FAQ are on the
 
 IoT Minor Project, Department of Electronics and Communication Engineering, Visvesvaraya National Institute of Technology,
 Nagpur.
-
+ Guide: Prof. Ankit Bhurane
 - Chirag Patel
 - Srijan Kashyap
-- Guide: Prof. A. Bhurane
+  
 
 ## License
 
