@@ -57,10 +57,10 @@ Full instructions, wiring with the BMS, and a troubleshooting FAQ are on the
 
 IoT Minor Project, Department of Electronics and Communication Engineering, Visvesvaraya National Institute of Technology,
 Nagpur.
-
+ Guide: Prof. Ankit Bhurane
 - Chirag Patel
 - Srijan Kashyap
-- Guide: Prof. A. Bhurane
+  
 
 ## License
 
