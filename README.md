@@ -115,13 +115,13 @@ Details: [Measured performance](https://vnitrnd.github.io/uwb-rover_esp32wrover/
 
 ```
 index.html, *.html      the documentation website (GitHub Pages serves it from the repository root)
-<<<<<<< HEAD
+
 assets/                 styles, scripts, fonts, images and figures of the website
+
 assets1/img/            the two README animations (rover_demo.gif, how_it_works.svg)
-=======
-assets1/                 styles, scripts, fonts, images, figures and the demo animations
->>>>>>> 6c63c4e42e8b4a703975949e329f5dae58746024
+
 downloads/              firmware ZIP, project report, wiring guide, circuit diagram
+
 firmware/               the firmware source
   UWB_Rover_OnBoard/        rover: settings in rover_config.h
   anchor_p2p_calibration/   all four anchors (set ANCHOR_ID)
