@@ -146,20 +146,16 @@ firmware/               the firmware source
 
 IoT Minor Project, Department of Electronics and Communication Engineering, Visvesvaraya National Institute of Technology (VNIT), Nagpur.
 
-<<<<<<< HEAD
+
 - Guide: Dr. Ankit A. Bhurane
 - Chirag Patel
 - Srijan Kashyap
-=======
-- Guide:Dr. Ankit A. Bhurane 
-- Chirag Patel
-- Srijan Kashyap
 
->>>>>>> 6c63c4e42e8b4a703975949e329f5dae58746024
+
 
 ## License
 
 - Firmware and website code: MIT (see `LICENSE`)
 - Circuit and wiring designs: CERN Open Hardware Licence v2, Permissive (CERN-OHL-P)
 - Documentation, report and images: CC BY 4.0
-- Fonts in `assets1/fonts`: SIL Open Font License 1.1 (licence texts included)
+- Fonts in `assets/fonts`: SIL Open Font License 1.1 (licence texts included)
