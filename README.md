@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://vnitrnd.github.io/uwb-rover_esp32wrover/">
-    <img src="assets/img/rover_demo.gif" alt="Animation of the project website: the simulated rover turns, drives straight and stops at each point clicked on the plan" width="760">
+    <img src="assets1/img/rover_demo.gif" alt="Animation of the project website: the simulated rover turns, drives straight and stops at each point clicked on the plan" width="760">
   </a>
   <br><sub>The interactive plan on the project website. Click anywhere and the rover measures, turns, drives and stops. <a href="https://vnitrnd.github.io/uwb-rover_esp32wrover/">Try it live</a>.</sub>
 </p>
@@ -28,7 +28,7 @@ drives to any point you click in a web page that **the rover serves itself** (`h
 
 ## How it works
 
-<p align="center"><img src="assets/img/how_it_works.svg" alt="Animated explanation: the rover polls four anchors, gets four replies, solves its position, turns to face the target, drives straight and stops" width="860"></p>
+<p align="center"><img src="assets1/img/how_it_works.svg" alt="Animated explanation: the rover polls four anchors, gets four replies, solves its position, turns to face the target, drives straight and stops" width="860"></p>
 
 1. **Ranging.** The rover broadcasts one poll; anchors A0 to A3 reply after 2, 7, 12 and 17 ms. Each round trip gives a distance (time of flight × speed of light),
    with the anchor's clock error measured and removed.
@@ -75,9 +75,9 @@ Anchors are powered from 5 V USB and sit about 1.3 m high. The full bill of mate
 
 <table>
   <tr>
-    <td width="33%"><img src="assets/img/rover_side.jpg" alt="The four-wheel rover with its ESP32 UWB board and motor drivers"><br><sub>The rover</sub></td>
-    <td width="33%"><img src="assets/img/anchor.jpg" alt="A UWB anchor board and power bank on a tripod"><br><sub>An anchor on a tripod</sub></td>
-    <td width="33%"><img src="assets/img/test_area.jpg" alt="A corridor with four tripods carrying the anchors and the rover between them"><br><sub>The test area: four anchors, one rover</sub></td>
+    <td width="33%"><img src="assets1/img/rover_side.jpg" alt="The four-wheel rover with its ESP32 UWB board and motor drivers"><br><sub>The rover</sub></td>
+    <td width="33%"><img src="assets1/img/anchor.jpg" alt="A UWB anchor board and power bank on a tripod"><br><sub>An anchor on a tripod</sub></td>
+    <td width="33%"><img src="assets1/img/test_area.jpg" alt="A corridor with four tripods carrying the anchors and the rover between them"><br><sub>The test area: four anchors, one rover</sub></td>
   </tr>
 </table>
 
@@ -91,7 +91,7 @@ Anchors are powered from 5 V USB and sit about 1.3 m high. The full bill of mate
 The rover serves a web page that shows the anchors, the rover and the distance to each anchor, and lets you click a target or drive by hand with the arrow keys.
 It also reports calibration, errors and battery warnings, and can download a session log of every measurement and command.
 
-<p align="center"><img src="assets/img/dash_real_full.jpg" alt="The real dashboard during a test run with the anchor layout, rover and signal column" width="860"></p>
+<p align="center"><img src="assets1/img/dash_real_full.jpg" alt="The real dashboard during a test run with the anchor layout, rover and signal column" width="860"></p>
 
 ## Measured on the real rover
 
@@ -123,7 +123,7 @@ Details: [Measured performance](https://vnitrnd.github.io/uwb-rover_esp32wrover/
 
 ```
 index.html, *.html      the documentation website (GitHub Pages serves it from the repository root)
-assets/                 styles, scripts, fonts, images, figures and the demo animations
+assets1/                 styles, scripts, fonts, images, figures and the demo animations
 downloads/              firmware ZIP, project report, wiring guide, circuit diagram
 firmware/               the firmware source
   UWB_Rover_OnBoard/        rover: settings in rover_config.h
@@ -158,4 +158,4 @@ IoT Minor Project, Department of Electronics and Communication Engineering, Visv
 - Firmware and website code: MIT (see `LICENSE`)
 - Circuit and wiring designs: CERN Open Hardware Licence v2, Permissive (CERN-OHL-P)
 - Documentation, report and images: CC BY 4.0
-- Fonts in `assets/fonts`: SIL Open Font License 1.1 (licence texts included)
+- Fonts in `assets1/fonts`: SIL Open Font License 1.1 (licence texts included)
