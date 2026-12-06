@@ -67,9 +67,9 @@ Anchors are powered from 5 V USB and sit about 1.3 m high. The full bill of mate
 
 <table>
   <tr>
-    <td width="33%"><img src="assets/img/rover_side.jpg" alt="The four-wheel rover with its ESP32 UWB board and motor drivers"><br><sub>The rover</sub></td>
-    <td width="33%"><img src="assets/img/anchor.jpg" alt="A UWB anchor board and power bank on a tripod"><br><sub>An anchor on a tripod</sub></td>
-    <td width="33%"><img src="assets/img/test_area.jpg" alt="A corridor with four tripods carrying the anchors and the rover between them"><br><sub>The test area: four anchors, one rover</sub></td>
+    <td width="33%"><img src="assets1/img/rover_side.jpg" alt="The four-wheel rover with its ESP32 UWB board and motor drivers"><br><sub>The rover</sub></td>
+    <td width="33%"><img src="assets1/img/anchor.jpg" alt="A UWB anchor board and power bank on a tripod"><br><sub>An anchor on a tripod</sub></td>
+    <td width="33%"><img src="assets1/img/test_area.jpg" alt="A corridor with four tripods carrying the anchors and the rover between them"><br><sub>The test area: four anchors, one rover</sub></td>
   </tr>
 </table>
 
@@ -83,7 +83,7 @@ Anchors are powered from 5 V USB and sit about 1.3 m high. The full bill of mate
 The rover serves a web page that shows the anchors, the rover and the distance to each anchor, and lets you click a target or drive by hand with the arrow keys.
 It also reports calibration, errors and battery warnings, and can download a session log of every measurement and command.
 
-<p align="center"><img src="assets/img/dash_real_full.jpg" alt="The real dashboard during a test run with the anchor layout, rover and signal column" width="860"></p>
+<p align="center"><img src="assets1/img/dash_real_full.jpg" alt="The real dashboard during a test run with the anchor layout, rover and signal column" width="860"></p>
 
 ## Measured on the real rover
 
@@ -115,8 +115,12 @@ Details: [Measured performance](https://vnitrnd.github.io/uwb-rover_esp32wrover/
 
 ```
 index.html, *.html      the documentation website (GitHub Pages serves it from the repository root)
+<<<<<<< HEAD
 assets/                 styles, scripts, fonts, images and figures of the website
 assets1/img/            the two README animations (rover_demo.gif, how_it_works.svg)
+=======
+assets1/                 styles, scripts, fonts, images, figures and the demo animations
+>>>>>>> 6c63c4e42e8b4a703975949e329f5dae58746024
 downloads/              firmware ZIP, project report, wiring guide, circuit diagram
 firmware/               the firmware source
   UWB_Rover_OnBoard/        rover: settings in rover_config.h
@@ -142,13 +146,20 @@ firmware/               the firmware source
 
 IoT Minor Project, Department of Electronics and Communication Engineering, Visvesvaraya National Institute of Technology (VNIT), Nagpur.
 
+<<<<<<< HEAD
 - Guide: Dr. Ankit A. Bhurane
 - Chirag Patel
 - Srijan Kashyap
+=======
+- Guide:Dr. Ankit A. Bhurane 
+- Chirag Patel
+- Srijan Kashyap
+
+>>>>>>> 6c63c4e42e8b4a703975949e329f5dae58746024
 
 ## License
 
 - Firmware and website code: MIT (see `LICENSE`)
 - Circuit and wiring designs: CERN Open Hardware Licence v2, Permissive (CERN-OHL-P)
 - Documentation, report and images: CC BY 4.0
-- Fonts in `assets/fonts`: SIL Open Font License 1.1 (licence texts included)
+- Fonts in `assets1/fonts`: SIL Open Font License 1.1 (licence texts included)
