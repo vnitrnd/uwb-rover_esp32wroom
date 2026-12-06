@@ -3,16 +3,8 @@
 <p align="center"><b>No GPS. No survey. Click a point on a web page and the rover finds its own position with ultra-wideband radio, drives there and stops within 20&nbsp;cm.</b></p>
 
 <p align="center">
-  <a href="https://vnitrnd.github.io/uwb-rover_esp32wrover/"><img alt="Documentation website" src="https://img.shields.io/badge/docs-live%20website-0f6b4a"></a>
-  <img alt="ESP32-WROVER" src="https://img.shields.io/badge/ESP32-WROVER-1f2d3d">
-  <img alt="Qorvo DW3000 UWB" src="https://img.shields.io/badge/UWB-Qorvo%20DW3000-e69500">
-  <img alt="IEEE 802.15.4z" src="https://img.shields.io/badge/radio-IEEE%20802.15.4z-5b6b78">
-  <img alt="MIT licence" src="https://img.shields.io/badge/code-MIT-blue">
-</p>
-
-<p align="center">
   <a href="https://vnitrnd.github.io/uwb-rover_esp32wrover/">
-    <img src="assets/img/rover_demo.gif" alt="Animation of the project website: the simulated rover turns, drives straight and stops at each point clicked on the plan" width="760">
+    <img src="assets1/img/rover_demo.gif" alt="Animation of the project website: the simulated rover turns, drives straight and stops at each point clicked on the plan" width="760">
   </a>
   <br><sub>The interactive plan on the project website. Click anywhere and the rover measures, turns, drives and stops. <a href="https://vnitrnd.github.io/uwb-rover_esp32wrover/">Try it live</a>.</sub>
 </p>
@@ -28,7 +20,7 @@ drives to any point you click in a web page that **the rover serves itself** (`h
 
 ## How it works
 
-<p align="center"><img src="assets/img/how_it_works.svg" alt="Animated explanation: the rover polls four anchors, gets four replies, solves its position, turns to face the target, drives straight and stops" width="860"></p>
+<p align="center"><img src="assets1/img/how_it_works.svg" alt="Animated explanation: the rover polls four anchors, gets four replies, solves its position, turns to face the target, drives straight and stops" width="860"></p>
 
 1. **Ranging.** The rover broadcasts one poll; anchors A0 to A3 reply after 2, 7, 12 and 17 ms. Each round trip gives a distance (time of flight × speed of light),
    with the anchor's clock error measured and removed.
@@ -123,7 +115,8 @@ Details: [Measured performance](https://vnitrnd.github.io/uwb-rover_esp32wrover/
 
 ```
 index.html, *.html      the documentation website (GitHub Pages serves it from the repository root)
-assets/                 styles, scripts, fonts, images, figures and the demo animations
+assets/                 styles, scripts, fonts, images and figures of the website
+assets1/img/            the two README animations (rover_demo.gif, how_it_works.svg)
 downloads/              firmware ZIP, project report, wiring guide, circuit diagram
 firmware/               the firmware source
   UWB_Rover_OnBoard/        rover: settings in rover_config.h
@@ -149,9 +142,9 @@ firmware/               the firmware source
 
 IoT Minor Project, Department of Electronics and Communication Engineering, Visvesvaraya National Institute of Technology (VNIT), Nagpur.
 
+- Guide: Dr. Ankit A. Bhurane
 - Chirag Patel
 - Srijan Kashyap
-- Guide: Prof. A. Bhurane
 
 ## License
 
