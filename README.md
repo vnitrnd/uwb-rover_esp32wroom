@@ -67,9 +67,9 @@ Anchors are powered from 5 V USB and sit about 1.3 m high. The full bill of mate
 
 <table>
   <tr>
-    <td width="33%"><img src="assets1/img/rover_side.jpg" alt="The four-wheel rover with its ESP32 UWB board and motor drivers"><br><sub>The rover</sub></td>
-    <td width="33%"><img src="assets1/img/anchor.jpg" alt="A UWB anchor board and power bank on a tripod"><br><sub>An anchor on a tripod</sub></td>
-    <td width="33%"><img src="assets1/img/test_area.jpg" alt="A corridor with four tripods carrying the anchors and the rover between them"><br><sub>The test area: four anchors, one rover</sub></td>
+    <td width="33%"><img src="assets/img/rover_side.jpg" alt="The four-wheel rover with its ESP32 UWB board and motor drivers"><br><sub>The rover</sub></td>
+    <td width="33%"><img src="assets/img/anchor.jpg" alt="A UWB anchor board and power bank on a tripod"><br><sub>An anchor on a tripod</sub></td>
+    <td width="33%"><img src="assets/img/test_area.jpg" alt="A corridor with four tripods carrying the anchors and the rover between them"><br><sub>The test area: four anchors, one rover</sub></td>
   </tr>
 </table>
 
@@ -83,7 +83,7 @@ Anchors are powered from 5 V USB and sit about 1.3 m high. The full bill of mate
 The rover serves a web page that shows the anchors, the rover and the distance to each anchor, and lets you click a target or drive by hand with the arrow keys.
 It also reports calibration, errors and battery warnings, and can download a session log of every measurement and command.
 
-<p align="center"><img src="assets1/img/dash_real_full.jpg" alt="The real dashboard during a test run with the anchor layout, rover and signal column" width="860"></p>
+<p align="center"><img src="assets/img/dash_real_full.jpg" alt="The real dashboard during a test run with the anchor layout, rover and signal column" width="860"></p>
 
 ## Measured on the real rover
 
