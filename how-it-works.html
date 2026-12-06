@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How it works | UWB Rover</title><meta name="description" content="UWB two-way ranging, the anchor timetable, self-calibration, positioning, heading and navigation."><link rel="icon" href="assets/favicon.svg"><link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script>try{var t=localStorage.getItem('uwb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script></head><body><a class="skip" href="#main">Skip to the content</a><header class="site-header"><button class="icon-btn menu-btn" aria-label="Open the menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--signal)" stroke-width="1.4" opacity=".9"/><circle cx="16" cy="16" r="3.4" fill="var(--rover)"/><g fill="var(--lamp)"><circle cx="6.5" cy="6.5" r="2.2"/><circle cx="25.5" cy="6.5" r="2.2"/><circle cx="6.5" cy="25.5" r="2.2"/><circle cx="25.5" cy="25.5" r="2.2"/></g></svg><span>UWB Rover <small>docs</small></span></a><nav class="top-nav" aria-label="Main"><a href="getting-started.html">Get started</a><a href="hardware.html">Hardware</a><a href="wiring.html">Wiring</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="faq.html">FAQ</a><a href="downloads.html">Downloads</a></nav><div class="header-tools"><button class="search-trigger" aria-label="Search the documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn theme-btn" aria-label="Switch between light and dark"><svg class="theme-light-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-dark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button><a class="icon-btn" href="https://github.com/vnitrnd/uwb-rover_esp32wrover" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a></div></header><div class="docs"><nav class="sidebar" aria-label="Documentation"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Start here</h2><ul><li><a href="getting-started.html">Getting started</a></li></ul><h2>Build</h2><ul><li><a href="hardware.html">Parts and specifications</a></li><li><a href="wiring.html">Wiring and power</a></li></ul><h2>Understand</h2><ul><li><a href="how-it-works.html" aria-current="page">How it works</a></li></ul><h2>Use</h2><ul><li><a href="dashboard.html">Using the dashboard</a></li><li><a href="results.html">Measured performance</a></li></ul><h2>Help</h2><ul><li><a href="faq.html">Troubleshooting FAQ</a></li><li><a href="reference.html">Reference</a></li></ul><h2>Project</h2><ul><li><a href="downloads.html">Downloads</a></li><li><a href="about.html">Team and license</a></li></ul></nav><main class="content" id="main"><h1>How it works</h1><!-- js: ranging.js -->
+<p class="lede">Every position starts as four radio round trips of a few nanoseconds. This page follows one measurement from
+the radio pulse to the motor command: ranging, the anchors' timetable, self-calibration, the position filter, the heading and
+the navigation.</p>
+
+<h2 id="the-system-in-one-picture">The system in one picture<a class="anchor" href="#the-system-in-one-picture" aria-label="Link to this section">#</a></h2>
+<p>Four anchors stand at known positions; the rover's tag measures its distance to each of them about 5.5 times per second.
+Anchor A0 is special: it is the origin of the map, it sends the beacon that keeps everyone in step, and it sends the anchor
+layout to the rover over Wi-Fi. The rover's ESP32 does everything else: it solves the position, runs the navigation, drives
+the motors and serves the dashboard to any browser on the network.</p>
+<div class="table-wrap">
+<table><thead><tr><th>Loop</th><th>Rate</th><th>Job</th></tr></thead><tbody>
+<tr><td>Ranging</td><td>≈ 5.8&nbsp;Hz (every A0 beacon)</td><td>one poll, four replies, four distances</td></tr>
+<tr><td>Gyro and attitude</td><td>200&nbsp;Hz</td><td>Mahony filter: heading and turn rate</td></tr>
+<tr><td>Motors</td><td>100&nbsp;Hz</td><td>turns at a controlled rate, heading hold while driving, braking</td></tr>
+<tr><td>Navigation</td><td>10&nbsp;Hz</td><td>measure, align, drive, stop, check</td></tr>
+<tr><td>Dashboard</td><td>on every change, at least 2&nbsp;Hz</td><td>map, status, notifications over a WebSocket</td></tr>
+</tbody></table></div>
+
+<h2 id="ultra-wideband-radio">Ultra-wideband radio<a class="anchor" href="#ultra-wideband-radio" aria-label="Link to this section">#</a></h2>
+<p>An ordinary radio sends a long sine wave of a narrow band of frequencies. A UWB radio instead sends very short pulses, about
+2&nbsp;ns long, spread over a band about 500&nbsp;MHz wide. A short pulse has a sharp leading edge, so its arrival time can be
+measured precisely, and its reflections arrive as separate pulses instead of smearing into the direct signal.</p>
+<figure class="wide"><img src="assets/fig/fig_pulse.svg" class="on-white zoomable" alt="A UWB pulse is short in time and wide in frequency; a narrowband carrier is long in time and narrow in frequency">
+<figcaption>Short in time means wide in frequency. With 500&nbsp;MHz of bandwidth, two paths that differ by about 0.6&nbsp;m in length arrive as separate pulses.</figcaption></figure>
+<p>That separation is what makes UWB work in corridors and tunnels. The receiver records the channel impulse response, a picture
+of everything that arrived, and takes the <b>first</b> path above the noise as the direct one, even when a reflection is stronger.</p>
+<figure class="wide"><img src="assets/fig/fig_cir.svg" class="on-white zoomable" alt="Channel impulse response with a first direct path, a stronger reflection and a later reflection">
+<figcaption>The first path above the threshold is the direct one, even if a later reflection is stronger.</figcaption></figure>
+<p>The Qorvo DW3000 on every board implements IEEE 802.15.4z. It is used on channel 5 (6.5&nbsp;GHz) at 6.8&nbsp;Mb/s. Its clock
+counts in units of 15.65&nbsp;ps, in which a radio wave travels 4.7&nbsp;mm.</p>
+<figure class="wide"><img src="assets/fig/fig_frame.svg" class="on-white zoomable" alt="A UWB frame: preamble, start-of-frame delimiter where the timestamp is taken, PHY header and payload">
+<figcaption>The timestamp is taken at the start-of-frame delimiter; the preamble before it lets the receiver lock on and measure the channel.</figcaption></figure>
+
+<h2 id="two-way-ranging">Two-way ranging<a class="anchor" href="#two-way-ranging" aria-label="Link to this section">#</a></h2>
+<p>Distance is time of flight multiplied by the speed of light, about 30&nbsp;cm per nanosecond. The tag and anchor clocks are
+not synchronised, so the time is measured as a round trip. The tag sends a poll and notes when it left; the anchor notes when it
+arrived, waits a fixed reply delay, and replies with both of its timestamps. The tag notes when the reply arrived.</p>
+<figure><img src="assets/fig/fig_twr.svg" class="on-white zoomable" alt="Single-sided two-way ranging: poll from tag to anchor, reply after a fixed delay">
+<figcaption>Time of flight = (T<sub>round</sub> − T<sub>reply</sub>) / 2, where T<sub>round</sub> is measured by the tag and T<sub>reply</sub> by the anchor.</figcaption></figure>
+<p>The catch is that the two times are measured by two different crystals. If the anchor's clock runs only 10 parts per million
+fast, a 2&nbsp;ms reply delay is mis-measured by 20&nbsp;ns, which is 3&nbsp;m of distance after halving. The DW3000 measures the
+offset of the other side's clock from the received carrier, and the firmware removes it. Try it:</p>
+<div class="panel" id="twr-calc">
+  <div class="form-grid">
+    <label>True distance <b data-o="dv"></b><input type="range" name="d" min="0.5" max="20" step="0.05" value="4"></label>
+    <label>Anchor's reply delay <b data-o="rv"></b><input type="range" name="rep" min="2" max="17" step="5" value="2"><span class="hint">2, 7, 12 or 17&nbsp;ms: one slot per anchor</span></label>
+    <label>Anchor clock error <b data-o="pv"></b><input type="range" name="ppm" min="-20" max="20" step="1" value="10"><span class="hint">crystals are typically within ±20&nbsp;ppm</span></label>
+  </div>
+  <label class="check-inline" style="display:flex;font-family:var(--sans);margin-bottom:14px"><input type="checkbox" name="corr" checked> Correct the clock offset (as the firmware does)</label>
+  <div class="calc-out">
+    <div><small>Time of flight</small><b data-o="tof"></b></div>
+    <div><small>Round trip seen by the tag</small><b data-o="round"></b></div>
+    <div><small>Distance computed</small><b data-o="est"></b></div>
+    <div><small>Error</small><b data-o="err"></b></div>
+  </div>
+</div>
+<p>Untick the correction and the error grows with the clock error and the reply delay, by metres. With the correction, what
+remains comes from timestamp noise and from the small error of the offset estimate itself; in the tests, the four distances
+agreed with each other to within a median of 6–12&nbsp;cm. Each anchor has its own reply delay (2, 7, 12 or 17&nbsp;ms), so one
+poll from the rover collects all four distances.</p>
+<p>The antenna delay (the time the signal spends inside the board) is the same constant, 16385 device units, on every board, and
+readings outside 0.05–60&nbsp;m are rejected.</p>
+
+<h2 id="the-radio-timetable">The radio timetable<a class="anchor" href="#the-radio-timetable" aria-label="Link to this section">#</a></h2>
+<p>Five radios share one channel, so they take turns. Anchor A0 sends a beacon about every 171&nbsp;ms. The rover waits a 10&nbsp;ms
+guard time, then sends one broadcast poll; the anchors answer in their own slots. Select a point on the timeline to jump there.</p>
+<div class="panel tdma" id="tdma">
+  <p class="tdma-status" aria-live="polite" style="font-family:var(--sans);font-weight:600;min-height:1.6em;margin:10px 0 4px"></p>
+  <div class="tdma-controls">
+    <button type="button" class="btn tdma-play" style="padding:5px 14px">Pause</button>
+    <label class="check-inline" style="display:flex"><input type="checkbox" name="miss"> Lose the beacon</label>
+    <span class="legend"><span style="--c:var(--lamp)">beacon</span><span style="--c:var(--rover)">poll</span><span style="--c:var(--signal)">replies</span></span>
+  </div>
+</div>
+<p>The rover does not assume the nominal period: it measures A0's real beacon period (about 171&nbsp;ms) and listens from 8&nbsp;ms
+before the next beacon is due. If a beacon is missed, it keeps polling on its own copy of the timetable for up to 10&nbsp;s. Ranging
+runs as a high-priority task, so Wi-Fi and the web server cannot delay it.</p>
+
+<h2 id="anchor-self-calibration">Anchor self-calibration<a class="anchor" href="#anchor-self-calibration" aria-label="Link to this section">#</a></h2>
+<p>Instead of measuring the anchor positions with a tape, the anchors measure each other.</p>
+<ol class="steps">
+<li><h4>Start</h4><p>A0 broadcasts a start message (when the rover asks, or when you press <b>Auto-calibrate anchors</b>).</p></li>
+<li><h4>Measure every pair</h4><p>Each pair of anchors makes 200 two-way ranging measurements, with a short 1.5&nbsp;ms reply delay for precision.</p></li>
+<li><h4>Average robustly</h4><p>Each pair's readings are sorted and the middle half is averaged, so occasional reflections do not pull the result.</p></li>
+<li><h4>Share the distances</h4><p>Every anchor broadcasts its row of distances, so A0 learns all six.</p></li>
+<li><h4>Solve the layout</h4><p>A0 at the origin, A1 on the x axis, A2 and A3 on the +y side. A start from the law of cosines, refined by Levenberg–Marquardt least squares.</p></li>
+<li><h4>Check and send</h4><p>Six distances for five unknowns leave one redundant distance. If the residual (fit error) is 15&nbsp;cm or less, A0 sends the layout to the rover; otherwise it measures again.</p></li>
+</ol>
+<p>The whole calibration takes one to two minutes. The rover stores the last good layout, so it can start with it if A0 is not
+heard within 30&nbsp;seconds.</p>
+
+<h2 id="from-four-distances-to-a-position">From four distances to a position<a class="anchor" href="#from-four-distances-to-a-position" aria-label="Link to this section">#</a></h2>
+<h3 id="solving-in-three-dimensions">Solving in three dimensions<a class="anchor" href="#solving-in-three-dimensions" aria-label="Link to this section">#</a></h3>
+<p>The anchors hang about 1.07&nbsp;m higher than the tag, so each measured distance is a slant range. Converting it to a floor
+distance first would amplify the noise near an anchor, without limit directly below it. The solver therefore works in 3-D: it
+finds the (x, y) on the tag's known height that best fits all four slant ranges, with Gauss–Newton iterations started from the
+previous position.</p>
+<h3 id="rejecting-bad-distances">Rejecting bad distances<a class="anchor" href="#rejecting-bad-distances" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>A single distance more than 0.6&nbsp;m away from the predicted one is dropped before solving.</li>
+<li>If one anchor's residual after solving is above 0.5&nbsp;m and the others agree, that anchor is dropped and the position solved again.</li>
+<li>Each position gets an uncertainty from its fit error and its geometry factor: three anchors on one side give a weaker position than four around the rover.</li>
+</ul>
+<h3 id="the-kalman-filter">The Kalman filter<a class="anchor" href="#the-kalman-filter" aria-label="Link to this section">#</a></h3>
+<p>Smoothing positions with a moving average or a median makes them steady but late. In early tests the position lagged 0.35&nbsp;s,
+18–32&nbsp;cm of travel, and the rover overshot its targets by about that much. The Kalman filter instead tracks position and
+velocity and knows what the rover is doing:</p>
+<div class="table-wrap"><table><thead><tr><th>Rover is</th><th>Process noise</th><th>Extra knowledge</th></tr></thead><tbody>
+<tr><td>standing</td><td>0.002</td><td>velocity is zero</td></tr>
+<tr><td>turning on the spot</td><td>0.05</td><td>velocity is nearly zero</td></tr>
+<tr><td>driving</td><td>1.5</td><td>moving along the gyro heading, when the heading is trusted</td></tr>
+</tbody></table></div>
+<p>Each new position is accepted only inside a 4σ gate; after three rejections in a row the filter restarts from the measurement.
+The estimate is predicted forward to the present moment (by at most 0.35&nbsp;s), which removes the delay of the measurement
+itself. A standing rover's position then changes by a median of 0.2&nbsp;cm between fixes.</p>
+
+<h2 id="heading">Heading<a class="anchor" href="#heading" aria-label="Link to this section">#</a></h2>
+<p>The MPU-6050 gyro is read at 200&nbsp;Hz and fused with the accelerometer in a Mahony filter. Readings that jump faster than
+40&nbsp;°/s against their neighbours are treated as I²C corruption and replaced by the median of three; if the gyro stops answering,
+the bus is recovered and the last heading is held for up to 0.7&nbsp;s so a short gap does not stop a trip.</p>
+<p>The gyro measures turning very precisely but does not know where the map's x axis points. The rover learns this offset from
+its own UWB track: on any straight run of at least 0.4&nbsp;m, the direction of travel seen by UWB is compared with the gyro heading.
+A small filter keeps the offset and its uncertainty, accepts only updates within 3σ, and moves at most 8° at a time. With no
+known start direction, the rover gets its first estimate from a 0.5&nbsp;m measuring run, or from you driving it straight by hand.</p>
+
+<h2 id="navigation">Navigation<a class="anchor" href="#navigation" aria-label="Link to this section">#</a></h2>
+<figure class="wide"><img src="assets/fig/fig_cycle.svg" class="on-white zoomable" alt="Timeline of one poll and the four anchor replies at 2, 7, 12 and 17 milliseconds">
+<figcaption>Each 10&nbsp;Hz navigation step works with the newest position from this cycle and the gyro heading.</figcaption></figure>
+<ol class="steps">
+<li><h4>Settle</h4><p>After stopping, wait 0.4&nbsp;s and average positions (0.5&nbsp;s when far, up to 2.5&nbsp;s near the target) until the position is known to about 2.5&nbsp;cm.</p></li>
+<li><h4>Align</h4><p>Turn on the spot to face the target, at up to 75&nbsp;°/s, slowing to 20&nbsp;°/s near the goal. The turn is done within 3° once the rover is still. Differences under 6° need no turn.</p></li>
+<li><h4>Drive</h4><p>Straight at PWM 115, holding the heading at 100&nbsp;Hz. A gentle cross-track correction (12° per metre, at most 8°) keeps the rover on its line; far off the line it stops and turns again.</p></li>
+<li><h4>Stop</h4><p>From 1.5&nbsp;m before the target the speed drops to PWM 98. The rover predicts where it will roll to and cuts the power early by a lead time it learns from its own stops.</p></li>
+<li><h4>Check</h4><p>Inside 20&nbsp;cm: arrived. Within 60&nbsp;cm: one slow straight move forward or backward along its own line, no turning round. Further: plan a new leg.</p></li>
+</ol>
+<p>A trip ends as <b>near</b> when three corrections in a row stop getting closer, and gives up after 3 minutes or if the rover
+does not move (8&nbsp;cm in 5&nbsp;s). If the drive starts in the wrong direction (a wrong heading estimate), the rover notices
+within 0.35–0.5&nbsp;m, corrects its heading reference and turns again.</p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="wiring.html"><small>Previous</small>Wiring and power</a><a class="next" href="dashboard.html"><small>Next</small>Using the dashboard</a></nav></main><aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="h2"><a href="#the-system-in-one-picture">The system in one picture</a></li><li class="h2"><a href="#ultra-wideband-radio">Ultra-wideband radio</a></li><li class="h2"><a href="#two-way-ranging">Two-way ranging</a></li><li class="h2"><a href="#the-radio-timetable">The radio timetable</a></li><li class="h2"><a href="#anchor-self-calibration">Anchor self-calibration</a></li><li class="h2"><a href="#from-four-distances-to-a-position">From four distances to a position</a></li><li class="h3"><a href="#solving-in-three-dimensions">Solving in three dimensions</a></li><li class="h3"><a href="#rejecting-bad-distances">Rejecting bad distances</a></li><li class="h3"><a href="#the-kalman-filter">The Kalman filter</a></li><li class="h2"><a href="#heading">Heading</a></li><li class="h2"><a href="#navigation">Navigation</a></li></ul></aside></div><footer class="site-footer"><div class="inner"><div><strong>UWB-Based Autonomous Navigation Rover for Underground Mines</strong><br>IoT Minor Project, Department of Electronics and Communication Engineering,<br>Visvesvaraya National Institute of Technology, Nagpur.</div><div>Chirag Patel and Srijan Kashyap<br>Guided by Dr. Ankit A. Bhurane</div><div>Code under MIT, hardware under CERN-OHL-P v2, documentation under CC BY 4.0.<br><a href="https://github.com/vnitrnd/uwb-rover_esp32wrover">Source on GitHub</a><br><a href="about.html">Team and license</a></div></div></footer><dialog class="search-dialog" aria-label="Search"><input type="search" placeholder="Search the documentation" aria-label="Search terms"><ul class="search-results"></ul></dialog><script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script><script src="assets/ranging.js" defer></script></body></html>

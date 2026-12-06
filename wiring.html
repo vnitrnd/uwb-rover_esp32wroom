@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wiring and power | UWB Rover</title><meta name="description" content="Complete circuit with the 3S BMS, connection explorer and an assembly checklist."><link rel="icon" href="assets/favicon.svg"><link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.css"><script>try{var t=localStorage.getItem('uwb-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script></head><body><a class="skip" href="#main">Skip to the content</a><header class="site-header"><button class="icon-btn menu-btn" aria-label="Open the menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="var(--ink)"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--signal)" stroke-width="1.4" opacity=".9"/><circle cx="16" cy="16" r="3.4" fill="var(--rover)"/><g fill="var(--lamp)"><circle cx="6.5" cy="6.5" r="2.2"/><circle cx="25.5" cy="6.5" r="2.2"/><circle cx="6.5" cy="25.5" r="2.2"/><circle cx="25.5" cy="25.5" r="2.2"/></g></svg><span>UWB Rover <small>docs</small></span></a><nav class="top-nav" aria-label="Main"><a href="getting-started.html">Get started</a><a href="hardware.html">Hardware</a><a href="wiring.html" aria-current="page">Wiring</a><a href="how-it-works.html">How it works</a><a href="faq.html">FAQ</a><a href="downloads.html">Downloads</a></nav><div class="header-tools"><button class="search-trigger" aria-label="Search the documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>/</kbd></button><button class="icon-btn theme-btn" aria-label="Switch between light and dark"><svg class="theme-light-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="theme-dark-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button><a class="icon-btn" href="https://github.com/vnitrnd/uwb-rover_esp32wrover" aria-label="Source on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a></div></header><div class="docs"><nav class="sidebar" aria-label="Documentation"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Start here</h2><ul><li><a href="getting-started.html">Getting started</a></li></ul><h2>Build</h2><ul><li><a href="hardware.html">Parts and specifications</a></li><li><a href="wiring.html" aria-current="page">Wiring and power</a></li></ul><h2>Understand</h2><ul><li><a href="how-it-works.html">How it works</a></li></ul><h2>Use</h2><ul><li><a href="dashboard.html">Using the dashboard</a></li><li><a href="results.html">Measured performance</a></li></ul><h2>Help</h2><ul><li><a href="faq.html">Troubleshooting FAQ</a></li><li><a href="reference.html">Reference</a></li></ul><h2>Project</h2><ul><li><a href="downloads.html">Downloads</a></li><li><a href="about.html">Team and license</a></li></ul></nav><main class="content" id="main"><h1>Wiring and power</h1><!-- js: wiring.js -->
+<p class="lede">The rover's complete circuit, with the battery protected by a 3S battery management system (BMS). Use the
+explorer to see every wire of one part, and tick off the checklist at the bench before you switch on.</p>
+
+<h2 id="circuit-diagram">Circuit diagram<a class="anchor" href="#circuit-diagram" aria-label="Link to this section">#</a></h2>
+<figure class="wide"><img src="assets/fig/circuit.svg" data-full="downloads/UWB_Rover_Circuit_Diagram_BMS.png" class="zoomable on-white"
+  alt="Complete circuit diagram: battery cells to the 3S BMS, fuse, switch and 12 volt line to two L298N drivers and a 5 volt buck converter, ESP32 UWB board pins to both drivers and the MPU-6050, four motors with 100 nanofarad capacitors">
+<figcaption>Select the diagram to enlarge it. Nets with the same yellow label are connected. Also available as a
+<a href="downloads/UWB_Rover_Circuit_Diagram_BMS.pdf">PDF</a> and a <a href="downloads/UWB_Rover_Wiring_with_BMS.pdf">printable wiring guide</a>.</figcaption></figure>
+
+<h2 id="connection-explorer">Connection explorer<a class="anchor" href="#connection-explorer" aria-label="Link to this section">#</a></h2>
+<div id="explorer" class="wide">
+<div class="chips" role="toolbar" aria-label="Show the connections of">
+  <button type="button" class="chip" data-part="all">Everything</button>
+  <button type="button" class="chip" data-part="bms">Battery and BMS</button>
+  <button type="button" class="chip" data-part="fuse">Fuse and switch</button>
+  <button type="button" class="chip" data-part="buck">Buck converter</button>
+  <button type="button" class="chip" data-part="esp32">ESP32 board</button>
+  <button type="button" class="chip" data-part="rear">Rear L298N</button>
+  <button type="button" class="chip" data-part="front">Front L298N</button>
+  <button type="button" class="chip" data-part="mpu">MPU-6050</button>
+  <button type="button" class="chip" data-part="motors">Motors</button>
+</div>
+<p class="legend" aria-hidden="true"><span style="--c:#E39A00">cell tap</span><span style="--c:#B3261E">power</span><span style="--c:#52616A">ground</span><span style="--c:#12707C">signal</span></p>
+<p class="count-out" aria-live="polite" style="font-family:var(--sans);font-size:.88rem;color:var(--graphite)"></p>
+<div class="table-wrap wide">
+<table>
+<thead><tr><th>From</th><th>To</th><th>Notes</th></tr></thead>
+<tbody>
+<tr data-parts="bms"><td><i class="wire-kind wk-cell"></i>Pack negative (cell group 1 −)</td><td>BMS <b>B−</b></td><td>connect first</td></tr>
+<tr data-parts="bms"><td><i class="wire-kind wk-cell"></i>Cell group 1 + / group 2 −</td><td>BMS <b>B1</b></td><td>balance tap</td></tr>
+<tr data-parts="bms"><td><i class="wire-kind wk-cell"></i>Cell group 2 + / group 3 −</td><td>BMS <b>B2</b></td><td>balance tap</td></tr>
+<tr data-parts="bms"><td><i class="wire-kind wk-cell"></i>Pack positive (cell group 3 +)</td><td>BMS <b>B+</b></td><td>connect last</td></tr>
+<tr data-parts="bms fuse"><td><i class="wire-kind wk-power"></i>BMS <b>P+</b></td><td>Fuse F1, 5&nbsp;A</td><td>18–20 AWG</td></tr>
+<tr data-parts="bms"><td><i class="wire-kind wk-power"></i>BMS <b>P+</b> / <b>P−</b></td><td>Charge socket + / −</td><td>before the fuse; C− instead of P− if the BMS has one</td></tr>
+<tr data-parts="fuse"><td><i class="wire-kind wk-power"></i>Fuse F1</td><td>Main switch SW1</td><td></td></tr>
+<tr data-parts="fuse rear"><td><i class="wire-kind wk-power"></i>SW1 (12&nbsp;V line)</td><td>Rear L298N <b>+12V</b></td><td></td></tr>
+<tr data-parts="fuse front"><td><i class="wire-kind wk-power"></i>SW1 (12&nbsp;V line)</td><td>Front L298N <b>+12V</b></td><td></td></tr>
+<tr data-parts="fuse buck"><td><i class="wire-kind wk-power"></i>SW1 (12&nbsp;V line)</td><td>Buck <b>IN+</b></td><td></td></tr>
+<tr data-parts="buck esp32"><td><i class="wire-kind wk-power"></i>Buck <b>OUT+</b> (5.0&nbsp;V)</td><td>Jumper J1, then ESP32 <b>5V / VIN</b></td><td>never 3V3; open J1 while USB is plugged in</td></tr>
+<tr data-parts="buck mpu"><td><i class="wire-kind wk-power"></i>5&nbsp;V after J1</td><td>MPU-6050 <b>VCC</b></td><td>recommended; the first build used 3V3</td></tr>
+<tr data-parts="buck"><td><i class="wire-kind wk-power"></i>Buck OUT+ / OUT−</td><td>470&nbsp;µF, 10&nbsp;V capacitor</td><td>close to the ESP32</td></tr>
+<tr data-parts="bms rear"><td><i class="wire-kind wk-ground"></i>BMS <b>P−</b></td><td>Rear L298N <b>GND</b></td><td>common ground</td></tr>
+<tr data-parts="bms front"><td><i class="wire-kind wk-ground"></i>BMS <b>P−</b></td><td>Front L298N <b>GND</b></td><td></td></tr>
+<tr data-parts="bms buck"><td><i class="wire-kind wk-ground"></i>BMS <b>P−</b></td><td>Buck <b>IN−</b> and <b>OUT−</b></td><td></td></tr>
+<tr data-parts="bms esp32"><td><i class="wire-kind wk-ground"></i>BMS <b>P−</b></td><td>ESP32 <b>GND</b></td><td></td></tr>
+<tr data-parts="bms mpu"><td><i class="wire-kind wk-ground"></i>BMS <b>P−</b></td><td>MPU-6050 <b>GND</b> and <b>AD0</b></td><td>AD0 low: address 0x68</td></tr>
+<tr data-parts="esp32 rear front"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 32</b></td><td>IN1 on both drivers</td><td>left direction</td></tr>
+<tr data-parts="esp32 rear front"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 33</b></td><td>IN2 on both drivers</td><td>left direction</td></tr>
+<tr data-parts="esp32 rear front"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 25</b></td><td>ENA on both drivers</td><td>left speed (PWM); 10&nbsp;kΩ to GND</td></tr>
+<tr data-parts="esp32 rear front"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 14</b></td><td>IN3 on both drivers</td><td>right direction</td></tr>
+<tr data-parts="esp32 rear front"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 13</b></td><td>IN4 on both drivers</td><td>right direction</td></tr>
+<tr data-parts="esp32 rear front"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 26</b></td><td>ENB on both drivers</td><td>right speed (PWM); 10&nbsp;kΩ to GND</td></tr>
+<tr data-parts="esp32 mpu"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 21</b></td><td>MPU-6050 <b>SDA</b></td><td>under 15&nbsp;cm, twisted with GND</td></tr>
+<tr data-parts="esp32 mpu"><td><i class="wire-kind wk-signal"></i>ESP32 <b>GPIO 22</b></td><td>MPU-6050 <b>SCL</b></td><td>under 15&nbsp;cm, twisted with GND</td></tr>
+<tr data-parts="rear motors"><td><i class="wire-kind wk-power"></i>Rear L298N <b>OUT1 / OUT2</b></td><td>Rear-left motor</td><td>100&nbsp;nF across the motor</td></tr>
+<tr data-parts="rear motors"><td><i class="wire-kind wk-power"></i>Rear L298N <b>OUT3 / OUT4</b></td><td>Rear-right motor</td><td>100&nbsp;nF across the motor</td></tr>
+<tr data-parts="front motors"><td><i class="wire-kind wk-power"></i>Front L298N <b>OUT1 / OUT2</b></td><td>Front-left motor</td><td>100&nbsp;nF across the motor</td></tr>
+<tr data-parts="front motors"><td><i class="wire-kind wk-power"></i>Front L298N <b>OUT3 / OUT4</b></td><td>Front-right motor</td><td>100&nbsp;nF across the motor</td></tr>
+</tbody></table></div>
+</div>
+<p>Remove the <b>ENA/ENB jumper caps</b> on both L298N boards, keep their <b>5V-EN</b> jumpers on, and leave their 5&nbsp;V terminals
+unconnected. Do not connect anything to GPIO 4, 18, 19, 23, 27, 34 (UWB chip), 6–11 (flash), 1 and 3 (USB serial), or 16 and 17 (PSRAM).</p>
+
+<h2 id="the-battery-management-system">The battery management system<a class="anchor" href="#the-battery-management-system" aria-label="Link to this section">#</a></h2>
+<p>The 12&nbsp;V pack is three cell groups in series (3S). The BMS watches each group and disconnects the pack when a cell is
+over-charged (about 4.25–4.3&nbsp;V) or over-discharged (2.5–3.0&nbsp;V, depending on the module), when the current is too high or
+the output is short-circuited. While charging, it balances the three groups so that none drifts away from the others.</p>
+<div class="tip"><strong>Does your pack already have one?</strong> Many ready-made 12&nbsp;V packs have a protection board inside. Then you
+do not need an external BMS: use the pack's + and − as P+ and P−. An external BMS is only for a pack without protection whose
+cell junctions (B1, B2) you can reach. Ask the seller if you are unsure.</div>
+<ol class="steps">
+<li><h4>Measure the cell groups</h4><p>Each must read 3.0–4.2&nbsp;V, all within about 0.1&nbsp;V of each other. Charge a low group on its own first.</p></li>
+<li><h4>Connect the taps in order</h4><p><b>B−, B1, B2, B+</b>. Disconnect in the reverse order. A wrong order can destroy the BMS.</p></li>
+<li><h4>Connect the rover to P+ and P− only</h4><p>Nothing but the pack goes on B− or B+. On most 3S boards the positive is not switched (P+ is the same pad as B+), so the protection works on the negative side: <b>P− is the rover's ground</b>, and B− must never be joined to it.</p></li>
+<li><h4>Activate the BMS</h4><p>Many boards start switched off. Connect the charger once, then measure 11–12.6&nbsp;V between P+ and P−.</p></li>
+</ol>
+
+<h2 id="power-path">Power path<a class="anchor" href="#power-path" aria-label="Link to this section">#</a></h2>
+<pre data-nocopy><code>Cell groups ─► BMS  B−, B1, B2, B+
+
+BMS P+ ─┬─ FUSE 5 A ─ SWITCH SW1 ─┬─► REAR  L298N +12V
+        │                         ├─► FRONT L298N +12V
+        │                         └─► BUCK IN+ ─ BUCK OUT+ 5.0 V ─ J1 ─┬─► ESP32 5V/VIN
+        │                                                              └─► MPU-6050 VCC
+        └─ CHARGE SOCKET +   (12.6 V CC/CV charger, SW1 off)
+
+BMS P− ─── common ground: both drivers, buck, ESP32, MPU-6050, charge socket −</code></pre>
+<ul>
+<li>Set the buck to <b>5.0&nbsp;V with nothing on its output</b> before you connect the ESP32.</li>
+<li>Open jumper <b>J1</b> whenever the USB cable is plugged in, so the laptop and the buck never feed the ESP32 together. The grounds stay connected, so the motors still run from the battery during serial tests.</li>
+<li>The fuse sits directly after the BMS so it also protects the switch wiring; the charge socket sits before the fuse so you can charge with SW1 off.</li>
+</ul>
+<div class="warn"><strong>Charging.</strong> Only with a 12.6&nbsp;V CC/CV Li-ion charger, through the charge socket, SW1 off, never
+unattended. Never use a plain 12&nbsp;V adapter or a lead-acid charger, and never charge through the buck converter or a driver.
+Stop driving below about 9.9&nbsp;V.</div>
+
+<h2 id="assembly-checklist">Assembly checklist<a class="anchor" href="#assembly-checklist" aria-label="Link to this section">#</a></h2>
+<p>Your ticks are saved in this browser, so you can work through the list over several sessions.</p>
+<div data-checklist="assembly">
+<div class="progress"><span class="count"></span><span class="bar"><i></i></span><button type="button" class="btn reset" style="padding:4px 10px;font-size:.8rem">Clear ticks</button></div>
+<h3 id="before-power-is-applied">Before power is applied<a class="anchor" href="#before-power-is-applied" aria-label="Link to this section">#</a></h3>
+<ul class="checklist">
+<li><label><input type="checkbox"><span>Each cell group measured: 3.0–4.2&nbsp;V, within about 0.1&nbsp;V of each other.</span></label></li>
+<li><label><input type="checkbox"><span>BMS taps connected in the order B−, B1, B2, B+; nothing but the pack on B−/B+.</span></label></li>
+<li><label><input type="checkbox"><span>BMS P+ → fuse F1 (5&nbsp;A) → switch SW1 → 12&nbsp;V line; BMS P− is the system ground.</span></label></li>
+<li><label><input type="checkbox"><span>Charge socket on P+/P− before the fuse, correct polarity.</span></label></li>
+<li><label><input type="checkbox"><span>BMS activated; 11–12.6&nbsp;V between P+ and P−.</span></label></li>
+<li><label><input type="checkbox"><span>SW1 off; buck output set to 5.0&nbsp;V with a multimeter before the ESP32 is connected.</span></label></li>
+<li><label><input type="checkbox"><span>ENA/ENB jumper caps removed on both L298N boards.</span></label></li>
+<li><label><input type="checkbox"><span>GPIO 32/33 → IN1/IN2 and GPIO 25 → ENA on both drivers.</span></label></li>
+<li><label><input type="checkbox"><span>GPIO 14/13 → IN3/IN4 and GPIO 26 → ENB on both drivers.</span></label></li>
+<li><label><input type="checkbox"><span>10&nbsp;kΩ from GPIO 25 and GPIO 26 to GND; 470&nbsp;µF across the buck output.</span></label></li>
+<li><label><input type="checkbox"><span>Jumper J1 in the 5&nbsp;V wire; open while USB is plugged in.</span></label></li>
+<li><label><input type="checkbox"><span>MPU-6050: SDA → 21, SCL → 22, VCC → 5&nbsp;V, GND and AD0 → GND; wires short and twisted.</span></label></li>
+<li><label><input type="checkbox"><span>100&nbsp;nF ceramic capacitor across each motor.</span></label></li>
+<li><label><input type="checkbox"><span>All grounds joined at BMS P−.</span></label></li>
+<li><label><input type="checkbox"><span>Nothing on GPIO 16/17; no enable signal on GPIO 14.</span></label></li>
+<li><label><input type="checkbox"><span>Perfboard checked for solder bridges with a continuity tester.</span></label></li>
+</ul>
+<h3 id="first-power-up">First power-up<a class="anchor" href="#first-power-up" aria-label="Link to this section">#</a></h3>
+<ul class="checklist">
+<li><label><input type="checkbox"><span>Wheels lifted, SW1 off, J1 open.</span></label></li>
+<li><label><input type="checkbox"><span>SW1 on: 12&nbsp;V at both L298N +12V terminals, 5.0&nbsp;V at the buck output.</span></label></li>
+<li><label><input type="checkbox"><span>SW1 off, J1 closed, SW1 on: the ESP32 starts.</span></label></li>
+<li><label><input type="checkbox"><span><code>RoverWiringTest</code>: <kbd>f</kbd> all wheels forward, <kbd>b</kbd> all backward.</span></label></li>
+<li><label><input type="checkbox"><span>On the floor: <kbd>l</kbd> turns left; <kbd>t90</kbd> and <kbd>t-90</kbd> end within a few degrees.</span></label></li>
+<li><label><input type="checkbox"><span><code>UWB_Rover_OnBoard</code> uploaded; the Serial Monitor shows the page address.</span></label></li>
+</ul>
+<h3 id="anchors">Anchors<a class="anchor" href="#anchors" aria-label="Link to this section">#</a></h3>
+<ul class="checklist">
+<li><label><input type="checkbox"><span>Each board flashed with its own <code>ANCHOR_ID</code> and labelled; A0 has the Wi-Fi settings.</span></label></li>
+<li><label><input type="checkbox"><span>Antennas at the same height (about 1.3&nbsp;m), pointing up, clear view of the area.</span></label></li>
+<li><label><input type="checkbox"><span>A0 at the origin, A1 along +x, A2 and A3 on the +y side.</span></label></li>
+<li><label><input type="checkbox"><span>Supplies that never switch off, A0's first.</span></label></li>
+<li><label><input type="checkbox"><span>Switched on A1, A2, A3, then A0; calibration accepted with a fit error below 15&nbsp;cm.</span></label></li>
+</ul>
+</div>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="hardware.html"><small>Previous</small>Parts and specifications</a><a class="next" href="how-it-works.html"><small>Next</small>How it works</a></nav></main><aside class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="h2"><a href="#circuit-diagram">Circuit diagram</a></li><li class="h2"><a href="#connection-explorer">Connection explorer</a></li><li class="h2"><a href="#the-battery-management-system">The battery management system</a></li><li class="h2"><a href="#power-path">Power path</a></li><li class="h2"><a href="#assembly-checklist">Assembly checklist</a></li><li class="h3"><a href="#before-power-is-applied">Before power is applied</a></li><li class="h3"><a href="#first-power-up">First power-up</a></li><li class="h3"><a href="#anchors">Anchors</a></li></ul></aside></div><footer class="site-footer"><div class="inner"><div><strong>UWB-Based Autonomous Navigation Rover for Underground Mines</strong><br>IoT Minor Project, Department of Electronics and Communication Engineering,<br>Visvesvaraya National Institute of Technology, Nagpur.</div><div>Chirag Patel and Srijan Kashyap<br>Guided by Dr. Ankit A. Bhurane</div><div>Code under MIT, hardware under CERN-OHL-P v2, documentation under CC BY 4.0.<br><a href="https://github.com/vnitrnd/uwb-rover_esp32wrover">Source on GitHub</a><br><a href="about.html">Team and license</a></div></div></footer><dialog class="search-dialog" aria-label="Search"><input type="search" placeholder="Search the documentation" aria-label="Search terms"><ul class="search-results"></ul></dialog><script src="assets/search-index.js" defer></script><script src="assets/site.js" defer></script><script src="assets/wiring.js" defer></script></body></html>
